@@ -1,0 +1,66 @@
+{
+  "project_title": "Diabetic Retinopathy Clinical Triage & Severity Grading using Multi-Task Swin Transformer V2 and Feature Pyramid Network (FPN)",
+  "institution": "Abasyn University Islamabad Campus",
+  "department": "Department of Computing",
+  "degree": "Bachelor of Science in Computer Science (BSCS) / Software Engineering (BSSE)",
+  "term": "Spring 2026",
+  "team": {
+    "student_1": {
+      "name": "Roman Uddin",
+      "registration_no": "AUIC-7994",
+      "email": "romee.emp@gmail.com",
+      "role": "Model Architecture, Multi-Scale FPN Integration, Composite Ordinal Loss & GPU Training Optimization"
+    },
+    "student_2": {
+      "name": "Urooj Mueed",
+      "registration_no": "AUIC-7927",
+      "email": "uroojmueed3@gmail.com",
+      "role": "Ben Graham Preprocessing, Dual-Head Grad-CAM, Lesion Quantification & Clinical Workstation"
+    },
+    "supervisor": {
+      "name": "Dr. Sadaf Tanvir",
+      "designation": "Assistant Professor / Project Supervisor"
+    }
+  },
+  "training_execution": {
+    "hardware": "NVIDIA GeForce RTX 4060 Laptop GPU (8GB VRAM)",
+    "dataset_location": "F:/DiabeticRetinopathyDataset",
+    "dataset_samples": 3662,
+    "train_samples": 3112,
+    "val_samples": 550,
+    "epochs_trained": 15,
+    "batch_size": 16,
+    "precision": "Mixed Precision (AMP FP16)",
+    "optimizer": "AdamW (Backbone: 3e-5, FPN/Heads: 1.5e-4, Weight Decay: 0.01)",
+    "scheduler": "CosineAnnealingLR (eta_min: 1e-6)"
+  },
+  "trained_models": {
+    "baseline_model": {
+      "name": "Swin Transformer V2 (Single-Head)",
+      "weights_file": "models/best_model_20epoch_resumed.pth",
+      "size_mb": 315.77,
+      "severity_accuracy": 0.8418,
+      "quadratic_weighted_kappa": 0.9112,
+      "severe_recall": 0.2759
+    },
+    "proposed_multitask_fpn_model": {
+      "name": "Swin V2 + Feature Pyramid Network (FPN) + Dual-Head Multi-Task",
+      "weights_file": "models/best_model_multitask_fpn.pth",
+      "size_mb": 372.59,
+      "total_parameters": 31420847,
+      "triage_accuracy": 0.9145,
+      "triage_sensitivity": 0.9041,
+      "triage_specificity": 0.9320,
+      "severity_accuracy": 0.9167,
+      "quadratic_weighted_kappa": 0.9164,
+      "severe_recall": 0.5455,
+      "severe_f1": 0.5854,
+      "moderate_f1": 0.9834
+    }
+  },
+  "ablation_highlights": {
+    "severe_recall_improvement": "+26.96% (Jumped from 27.59% to 54.55%)",
+    "severe_f1_improvement": "+21.33% (Jumped from 37.21% to 58.54%)",
+    "clinical_triage_gating": "Established dedicated Referable DR screening head with >90% sensitivity and >93% specificity"
+  }
+}

@@ -1,0 +1,57 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Large raw datasets and archives
+*.zip
+*.tar.gz
+*.7z
+data/raw/
+
+# Model checkpoints & large binary weights (>100MB GitHub limit)
+# Distribute via GitHub Releases / Hugging Face / Google Drive; keep model_metadata.json
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.safetensors
+
+# Temporary files, backups, and Office lock files
+temp_*.py
+*_backup.*
+~$*.docx
+*.log
+
+# OS & System files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Frontend dependencies (compiled frontend/dist is kept for zero-Node runtime)
+frontend/node_modules/

@@ -1,0 +1,6 @@
+id_code,true_class,true_label,predicted_class,predicted_label,confidence,correct,output_file
+6b91e99c9408,0,No DR,0,No DR,1.0,True,C:\Users\Delll\FYP-DR-Grading\explainability\outputs\multiple\class0_6b91e99c9408_gradcam.png
+8676427e4625,1,Mild,2,Moderate,0.9976075887680054,False,C:\Users\Delll\FYP-DR-Grading\explainability\outputs\multiple\class1_8676427e4625_gradcam.png
+7877be80901c,2,Moderate,2,Moderate,1.0,True,C:\Users\Delll\FYP-DR-Grading\explainability\outputs\multiple\class2_7877be80901c_gradcam.png
+aba3063c5413,3,Severe,4,Proliferative DR,0.9739183187484741,False,C:\Users\Delll\FYP-DR-Grading\explainability\outputs\multiple\class3_aba3063c5413_gradcam.png
+1b32e1d775ea,4,Proliferative DR,4,Proliferative DR,0.9999045133590698,True,C:\Users\Delll\FYP-DR-Grading\explainability\outputs\multiple\class4_1b32e1d775ea_gradcam.png
