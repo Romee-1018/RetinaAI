@@ -1,0 +1,15 @@
+{
+  "id": "romanjani/retinaai-multitask-experiments",
+  "title": "RetinaAI Multitask Experiments",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["romanjani/retinaai-fyp-bundle"],
+  "competition_sources": ["aptos2019-blindness-detection"],
+  "kernel_sources": [],
+  "model_sources": []
+}

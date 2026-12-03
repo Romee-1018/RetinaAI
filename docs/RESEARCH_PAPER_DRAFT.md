@@ -8,7 +8,7 @@ $^2$Department of Computing, Abasyn University Islamabad Campus, Islamabad, Paki
 ---
 
 ### Abstract
-Diabetic Retinopathy (DR) is a premier vascular complication of diabetes mellitus and a prominent cause of preventable blindness in the global adult population. Early diagnosis and timely intervention are crucial to arrest visual deterioration; however, manual evaluation of digital fundus photography requires specialized ophthalmologists and is subject to inter-observer variability. Convolutional Neural Networks (CNNs) have established strong baseline capabilities in retinal image classification but are constrained by localized receptive fields that struggle with long-range retinal quadrant dependencies. In this study, we propose an automated clinical decision support framework utilizing the **Swin Transformer V2** architecture (`swinv2_cr_tiny_ns_224.sw_in1k`) integrated with **Gradient-weighted Class Activation Mapping (Grad-CAM)**. The architecture leverages hierarchical shifted-window multi-head self-attention, scaled cosine attention, and log-spaced continuous position bias. Evaluated on the benchmark APTOS 2019 Blindness Detection dataset across a 5-stage severity scale (No DR, Mild, Moderate, Severe, and Proliferative DR), our model attains an overall multi-class accuracy of **84.18%**, a weighted F1-score of **0.8341**, and a **Quadratic Weighted Kappa (QWK)** of **0.9112**, outperforming standard ResNet-50 ($\Delta\text{QWK} = +0.0702$) and EfficientNet-B0 baselines. Furthermore, a custom spatial token reshape mechanism enables Grad-CAM to visualize subtle pathological biomarkers (microaneurysms, hemorrhages, and neovascularization), enhancing clinical interpretability and trust for tele-ophthalmology screening.
+Diabetic Retinopathy (DR) is a premier vascular complication of diabetes mellitus and a prominent cause of preventable blindness in the global adult population. Early diagnosis and timely intervention are crucial to arrest visual deterioration; however, manual evaluation of digital fundus photography requires specialized ophthalmologists and is subject to inter-observer variability. Convolutional Neural Networks (CNNs) have established strong baseline capabilities in retinal image classification but are constrained by localized receptive fields that struggle with long-range retinal quadrant dependencies. In this study, we propose an automated clinical decision support framework utilizing the **Swin Transformer V2** architecture (`swinv2_cr_tiny_ns_224.sw_in1k`) integrated with **Gradient-weighted Class Activation Mapping (Grad-CAM)**. The architecture leverages hierarchical shifted-window multi-head self-attention, scaled cosine attention, and log-spaced continuous position bias. Evaluated on the benchmark APTOS 2019 Blindness Detection dataset across a 5-stage severity scale (No DR, Mild, Moderate, Severe, and Proliferative DR), our model attains an overall multi-class accuracy of **84.18%**, a weighted F1-score of **0.8341**, and a **Quadratic Weighted Kappa (QWK)** of **0.9112**. A multi-task extension with a Feature Pyramid Network and a separate referral head raises this to **84.91%** accuracy and a QWK of **0.9265**, with **96.41%** referral sensitivity and **92.35%** specificity (mean of three seeds: 84.67 ± 0.58% accuracy, QWK 0.9226 ± 0.0041). Furthermore, a custom spatial token reshape mechanism enables Grad-CAM to visualize subtle pathological biomarkers (microaneurysms, hemorrhages, and neovascularization), enhancing clinical interpretability and trust for tele-ophthalmology screening.
 
 **Keywords**—Diabetic Retinopathy, Swin Transformer V2, Shifted Window Attention, Explainable AI, Grad-CAM, Tele-Ophthalmology, Computer-Aided Diagnosis.
 
@@ -65,9 +65,11 @@ Our model was optimized using AdamW ($\text{lr} = 3 \times 10^{-5}$, weight deca
 
 | Architecture | Accuracy (%) | Quadratic Weighted Kappa (QWK) | Macro F1 | Weighted F1 | Parameters |
 |---|:---:|:---:|:---:|:---:|:---:|
-| ResNet-50 | 78.55 | 0.8410 | 0.6120 | 0.7780 | 25.56M |
-| EfficientNet-B0 | 80.36 | 0.8654 | 0.6385 | 0.7990 | 5.29M |
-| **Swin Transformer V2 (Ours)** | **84.18** | **0.9112** | **0.6777** | **0.8341** | **28.35M** |
+| Swin Transformer V2 (single head) | 84.18 | 0.9112 | 0.6777 | 0.8341 | 27.57M |
+| **Swin V2 + FPN, multi-task (seed 7)** | **84.91** | **0.9265** | **0.6938** | **0.8431** | **31.02M** |
+| Swin V2 + FPN, mean ± sd of 3 seeds | 84.67 ± 0.58 | 0.9226 ± 0.0041 | 0.6855 ± 0.0099 | – | 31.02M |
+
+The multi-task model was trained for 10 epochs (batch 16, mixed precision, backbone LR $10^{-5}$, head LR $10^{-4}$), warm-started from the single-head backbone. Ablations: without the warm start QWK drops to 0.8954; without the ordinal penalty it is 0.9181; Ben Graham preprocessing gives 0.9092. CNN baselines were not trained in this project, so no CNN figures are reported.
 
 **Quadratic Weighted Kappa (QWK)** is the critical metric in ophthalmic grading, penalizing large inter-grade misclassifications quadratically. Our model achieves **0.9112**, indicating substantial concordance with retina specialists.
 
@@ -88,12 +90,12 @@ The Grad-CAM heatmaps generated by our model accurately isolate pathological ret
 - Broad regional activation across lipid exudates and blot hemorrhages in Moderate and Severe stages.
 - Focused clustering at neovascular tufts near the optic disc in Proliferative DR.
 
-The system is deployed as an open-access **Gradio clinical dashboard**, generating real-time predictions, probability spreads, and automated ICDR triage reports in $<200\text{ ms}$ per patient fundus.
+The system is deployed as a local web workstation (FastAPI back end, React front end) that shows the grade, the referral decision, class probabilities and Grad-CAM maps, and exports a screening report.
 
 ---
 
 ### VI. Conclusion
-This project demonstrated that hierarchical Swin Transformer V2 models achieve superior feature representation and cross-grade agreement for diabetic retinopathy severity classification compared to standard CNNs. By integrating spatial token-reshaped Grad-CAM, the system bridges the gap between black-box AI algorithms and trustworthy clinical decision support for telemedicine.
+This project demonstrated that hierarchical Swin Transformer V2 models reach strong agreement with reference grades for diabetic retinopathy severity classification, and that adding a Feature Pyramid Network with a separate referral head improves agreement further (QWK 0.9112 to 0.9265). By integrating spatial token-reshaped Grad-CAM, the system bridges the gap between black-box AI algorithms and trustworthy clinical decision support for telemedicine.
 
 ---
 

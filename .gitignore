@@ -55,3 +55,12 @@ Desktop.ini
 
 # Frontend dependencies (compiled frontend/dist is kept for zero-Node runtime)
 frontend/node_modules/
+
+# Local tooling, generated bundles and scratch output
+.claude/
+kaggle_bundle/
+inference_output/
+frontend/tsconfig.tsbuildinfo
+
+# Keep the retraining logs (evidence for the thesis)
+!evaluation_results_multitask_fpn/training_runs/*.log

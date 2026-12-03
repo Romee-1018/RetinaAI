@@ -227,7 +227,8 @@ def create_app(warmup_on_boot: bool = True) -> FastAPI:
                 pass
 
         if index_file.exists():
-            return FileResponse(index_file)
+            # index.html names the hashed bundles, so it must never be cached
+            return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
 
         return HTMLResponse(
             content=(

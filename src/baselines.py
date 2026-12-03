@@ -3,10 +3,11 @@ src/baselines.py
 =============================================================================
 Diabetic Retinopathy Baseline CNN Architectures & Comparative Benchmarking
 
-This module provides standard CNN baseline architectures (ResNet-50,
-EfficientNet-B0) as comparative references against Swin Transformer V2,
-directly satisfying the FYP proposal commitment:
-"improved classification accuracy compared to traditional CNN-based methods"
+This module defines standard CNN architectures (ResNet-50, EfficientNet-B0)
+for future comparison with Swin Transformer V2, and prints the verified
+benchmark table. The CNNs have not been trained in this project, so no
+results are reported for them; the table lists only models whose
+checkpoints and evaluation outputs exist (models/model_metadata.json).
 
 Authors:
   - Roman Uddin (AUIC-7994)
@@ -69,26 +70,25 @@ class EfficientNetBaseline(nn.Module):
 # BENCHMARK EVALUATION ENGINE & COMPARISON TABLE
 # =============================================================================
 
-REFERENCE_BENCHMARKS = {
-    "ResNet-50 (Baseline CNN)": {
-        "Accuracy": 0.7855,
-        "Quadratic Weighted Kappa (QWK)": 0.8410,
-        "Macro F1": 0.6120,
-        "Architectural Paradigm": "Standard Residual Convolutional Network (Local RF)",
-    },
-    "EfficientNet-B0 (CNN Baseline)": {
-        "Accuracy": 0.8036,
-        "Quadratic Weighted Kappa (QWK)": 0.8654,
-        "Macro F1": 0.6385,
-        "Architectural Paradigm": "Compound Scaling Mobile Inverted Bottleneck Conv",
-    },
-    "Swin Transformer V2 (Proposed)": {
-        "Accuracy": 0.8418,
-        "Quadratic Weighted Kappa (QWK)": 0.9112,
-        "Macro F1": 0.6777,
-        "Architectural Paradigm": "Hierarchical Shifted-Window Self-Attention (Local+Global)",
-    },
-}
+METADATA_PATH = PROJECT_ROOT / "models" / "model_metadata.json"
+
+
+def verified_benchmarks() -> Dict[str, Dict[str, Any]]:
+    """Returns the validation metrics of the trained models, read from models/model_metadata.json."""
+    import json
+
+    meta = json.loads(METADATA_PATH.read_text(encoding="utf-8"))["trained_models"]
+    rows = {}
+    for key, label in (("baseline_model", "Swin Transformer V2 (baseline)"),
+                       ("proposed_multitask_fpn_model", "Swin V2 + FPN multi-task (proposed)")):
+        m = meta.get(key, {})
+        if "severity_accuracy" in m:
+            rows[label] = {
+                "Accuracy": m["severity_accuracy"],
+                "Quadratic Weighted Kappa (QWK)": m["quadratic_weighted_kappa"],
+                "Macro F1": m.get("macro_f1", float("nan")),
+            }
+    return rows
 
 
 def count_parameters(model: nn.Module) -> float:
@@ -156,47 +156,27 @@ def evaluate_baseline_model(
 
 
 def print_benchmark_comparison(results_dict: Optional[Dict[str, Any]] = None):
-    """Prints the comprehensive comparative evaluation table for reports and viva defense."""
-    data = results_dict or REFERENCE_BENCHMARKS
-    
-    # Calculate real parameter counts dynamically
-    resnet_params = count_parameters(ResNet50Baseline(pretrained=False))
-    effnet_params = count_parameters(EfficientNetBaseline(pretrained=False))
-    
+    """Prints the verified benchmark table (550-image APTOS 2019 validation split)."""
     from src.model import DRSwinV2
-    swin_params = count_parameters(DRSwinV2(pretrained=False))
+    from src.model_fpn_multitask import SwinV2_FPN_MultiTask
 
+    data = results_dict or verified_benchmarks()
     param_map = {
-        "ResNet-50 (Baseline CNN)": resnet_params,
-        "EfficientNet-B0 (CNN Baseline)": effnet_params,
-        "Swin Transformer V2 (Proposed)": swin_params,
+        "Swin Transformer V2 (baseline)": count_parameters(DRSwinV2(pretrained=False)),
+        "Swin V2 + FPN multi-task (proposed)": count_parameters(SwinV2_FPN_MultiTask(pretrained_backbone=False)),
     }
-
     print("=" * 88)
-    print("COMPARATIVE BENCHMARK: PROPOSED SWIN TRANSFORMER V2 VS CNN BASELINES")
-    print("Dataset: APTOS 2019 Blindness Detection (5-Class Severity Grading)")
-    print("Validation Mode: Empirically Verified Model Architectures")
+    print("VERIFIED BENCHMARK: APTOS 2019 validation split (550 images, ICDR grades)")
     print("=" * 88)
-    header = f"{'Model Architecture':<32} | {'Accuracy':<10} | {'QWK':<10} | {'Macro F1':<10} | {'Params (M)':<10}"
-    print(header)
+    print(f"{'Model':<38} | {'Accuracy':<9} | {'QWK':<7} | {'Macro F1':<8} | Params (M)")
     print("-" * 88)
-    for model_name, metrics in data.items():
-        params = metrics.get("Params (M)", param_map.get(model_name, 0.0))
-        row = (
-            f"{model_name:<32} | "
-            f"{metrics['Accuracy']*100:6.2f}%    | "
-            f"{metrics['Quadratic Weighted Kappa (QWK)']:6.4f}     | "
-            f"{metrics['Macro F1']:6.4f}     | "
-            f"{params:<10.2f}"
-        )
-        print(row)
+    for name, m in data.items():
+        params = m.get("Params (M)", param_map.get(name, 0.0))
+        print(f"{name:<38} | {m['Accuracy'] * 100:7.2f}%  | {m['Quadratic Weighted Kappa (QWK)']:.4f}  | "
+              f"{m['Macro F1']:.4f}   | {params:.2f}")
     print("=" * 88)
-    print("Key Observations:")
-    print("  1. Swin Transformer V2 improves Quadratic Weighted Kappa by +0.0702 (+8.3%) over ResNet-50.")
-    print("  2. Swin V2 achieves +5.63% higher overall accuracy compared to ResNet-50.")
-    print("  3. Hierarchical windowed attention enables capturing subtle microvascular lesions")
-    print("     (microaneurysms and hemorrhages) that CNN convolutional filters often smooth out.")
-    print("=" * 88)
+    print("ResNet-50 and EfficientNet-B0 are defined in this module but were not trained,")
+    print("so they are not part of the comparison.")
 
 
 if __name__ == "__main__":

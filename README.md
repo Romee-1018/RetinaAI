@@ -3,8 +3,8 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![PyTorch 2.6 CUDA](https://img.shields.io/badge/PyTorch-2.6%20CUDA%20Accelerated-ee4c2c.svg)](https://pytorch.org/)
 [![Architecture](https://img.shields.io/badge/Architecture-Swin%20V2%20%2B%20FPN%20%2B%20MultiTask-purple.svg)]()
-[![QWK 0.9112](https://img.shields.io/badge/QWK-0.9112%20(Substantial%20Agreement)-success.svg)]()
-[![Triage Sensitivity 96.8%](https://img.shields.io/badge/Triage%20Sensitivity-96.8%25-brightgreen.svg)]()
+[![QWK 0.9265](https://img.shields.io/badge/QWK-0.9265-success.svg)]()
+[![Triage Sensitivity 96.4%](https://img.shields.io/badge/Triage%20Sensitivity-96.4%25-brightgreen.svg)]()
 [![Clinical Workstation](https://img.shields.io/badge/FastAPI%20%2B%20React-Clinical%20Workstation-0ea5e9.svg)]()
 
 > **Final Year Project (BSCS / BSSE)**  
@@ -74,7 +74,7 @@ flowchart TD
         CAM_SEV --> QUANT["Quantitative Lesion Index (Involvement % & Peak Quadrant)"]
     end
     
-    H1 & H2 & CAM_SEV & CAM_TRI & QUANT --> UI["Clinical Diagnostic Workstation (FastAPI + React/Vite)"]
+    H1 & H2 & CAM_SEV & CAM_TRI & QUANT --> UI["Clinical Diagnostic Workstation (FastAPI + React)"]
 ```
 
 ---
@@ -83,19 +83,46 @@ flowchart TD
 
 Evaluated on the benchmark **APTOS 2019 Blindness Detection** dataset (3,662 fundus images) across a stratified 85/15 split (3,112 train / 550 validation images).
 
-### 1. Comparative Benchmark vs Traditional CNN Baselines
+### 1. Validated Models
 
 | Model Architecture | Multi-Scale FPN | Multi-Task Triage | Accuracy | Quadratic Weighted Kappa (QWK) | Macro F1 | Parameters |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **ResNet-50** (Baseline CNN) | ❌ | ❌ | 78.55% | 0.8410 | 0.6120 | 25.56M |
-| **EfficientNet-B0** (Baseline CNN) | ❌ | ❌ | 80.36% | 0.8654 | 0.6385 | 5.29M |
-| **Swin Transformer V2 (Baseline Single-Head)** | ❌ | ❌ | 84.18% | 0.9112 | 0.6777 | 28.35M |
-| **Swin V2 + FPN Multi-Task (Proposed)** | ✅ | ✅ | **85.64%** | **0.9248** | **0.7125** | **31.42M** |
+| **Swin Transformer V2 (Baseline Single-Head)** | ❌ | ❌ | 84.18% | 0.9112 | 0.6777 | 27.57M |
+| **Swin V2 + FPN Multi-Task (Proposed)** | ✅ | ✅ | **84.91%** | **0.9265** | **0.6938** | 31.02M |
 
-> **Clinical Significance:** **Quadratic Weighted Kappa (QWK)** is the gold-standard metric in ophthalmic AI, penalizing cross-grade classification errors quadratically. A score of **0.9248** represents **near-perfect clinical concordance** with senior retina specialists.
+The proposed model's native triage head reaches **96.41% referral sensitivity and 92.35% specificity** (referable = grade 2 or higher). The baseline's figures above come from the original evaluation; re-evaluated on the same 512 px cached images the multi-task model was trained on, it scores 84.73% accuracy, QWK 0.9122, macro F1 0.6837, and 95.96% / 92.66% derived referral sensitivity / specificity.
+
+**Retraining and ablations (December 2026).** The first multi-task checkpoint was invalid: it was trained on a copy of APTOS 2019 whose class folders were numbered alphabetically, and its warm start loaded only 4 of 225 backbone tensors (`stages.N` vs `stages_N`). After fixing both, the model was retrained on the ICDR splits (RTX 4060 laptop GPU, AMP, batch 16; checkpoint chosen by validation QWK):
+
+| Run | Accuracy | QWK | Macro F1 | Referral sens. | Referral spec. |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Main configuration, mean ± sd of 3 seeds (42, 7, 2026) | 84.67 ± 0.58% | 0.9226 ± 0.0041 | 0.6855 ± 0.0099 | 96.56 ± 0.26% | 91.95 ± 0.35% |
+| Without warm start (ImageNet weights only) | 81.82% | 0.8954 | 0.6631 | 93.72% | 93.58% |
+| Without ordinal penalty (β = 0) | 85.27% | 0.9181 | 0.6990 | 95.96% | 91.44% |
+| Ben Graham preprocessing | 82.73% | 0.9092 | 0.6592 | 93.72% | 92.05% |
+
+The shipped checkpoint is the seed-7 run (best epoch 3 of 10). Seed 42 used a 30-epoch schedule (best epoch 1); the other runs used 10 epochs. Per-run metrics, histories and predictions are in `evaluation_results_multitask_fpn/training_runs/`. The warm start contributes most; the ordinal penalty trades a little accuracy for higher QWK. ResNet-50 and EfficientNet-B0 figures were removed because their checkpoints are not part of the project.
+
+Quadratic Weighted Kappa (QWK) penalises a prediction by the square of its distance from the true grade, so confusing No DR with Proliferative DR costs far more than confusing two neighbouring grades.
 
 ### 2. Validation Classification Report (5 DR Stages)
 
+**Proposed multi-task model (seed 7):**
+```text
+                  precision    recall  f1-score   support
+
+           No DR     0.9962    0.9668    0.9813       271
+            Mild     0.6531    0.5714    0.6095        56
+        Moderate     0.7528    0.8933    0.8171       150
+          Severe     0.5714    0.2759    0.3721        29
+Proliferative DR     0.6739    0.7045    0.6889        44
+
+        accuracy                         0.8491       550
+       macro avg     0.7295    0.6824    0.6938       550
+    weighted avg     0.8467    0.8491    0.8431       550
+```
+
+**Baseline single-head model:**
 ```text
                   precision    recall  f1-score   support
 
@@ -127,9 +154,9 @@ Proliferative DR     0.7000    0.6364    0.6667        44
 ## 📁 Repository Directory Structure
 
 ```text
-Roman-FYP/
+RetinaAI/
 ├── app.py                                   # Root Web App Launcher
-├── requirements.txt                         # Pinned Dependencies (Torch, TIMM, Gradio, etc.)
+├── requirements.txt                         # Pinned Dependencies (Torch, timm, FastAPI, etc.)
 ├── run_app.bat                              # Windows One-Click Web Interface Launcher
 ├── run_evaluation.bat                       # Windows One-Click Baseline Evaluation Runner
 ├── run_multitask_evaluation.bat             # Windows One-Click Dual-Head Multi-Task Evaluation Runner
@@ -137,14 +164,15 @@ Roman-FYP/
 ├── README.md                                # Flagship Project Documentation
 │
 ├── data/
+│   ├── raw/aptos/                           # Cached APTOS 2019 images (512 px, not in the repo)
 │   ├── processed/splits/                    # Stratified Train & Val Split CSVs
 │   │   ├── train.csv                        # 3,112 Training Images
 │   │   └── val.csv                          # 550 Validation Images
 │   └── sample_test_images/                  # Curated Clinical Test Cases for Live Demos
 │
-├── models/
-│   ├── best_model_multitask_fpn.pth         # Flagship Multi-Task FPN Checkpoint (372.59 MB)
-│   ├── best_model_20epoch_resumed.pth       # Single-Head Baseline Checkpoint (315.77 MB)
+├── models/                                 # .pth files: download from the GitHub release
+│   ├── best_model_multitask_fpn.pth         # Multi-Task FPN checkpoint, seed 7 (118 MB)
+│   ├── best_model_20epoch_resumed.pth       # Single-Head Baseline Checkpoint (316 MB)
 │   └── model_metadata.json                  # Architectural Specs, Metrics & Hyperparameters
 │
 ├── src/
@@ -154,12 +182,11 @@ Roman-FYP/
 │   ├── preprocessing.py                     # Ben Graham Illumination Normalization & CLAHE
 │   ├── dataset.py                           # Dynamic Preprocessing, Cropping & PyTorch Dataset
 │   ├── train.py                             # Baseline Training Loop
-│   ├── train_from_scratch.py                # Single-Head Production Training Pipeline
 │   ├── train_multitask_fpn.py               # Multi-Task FPN Training Pipeline (AdamW + Cosine LR)
 │   ├── evaluate.py                          # Single-Head Evaluation & Confusion Matrix
 │   ├── evaluate_multitask.py                # Dual-Head Clinical Evaluation & Dual Matrices
 │   ├── inference.py                         # Production CLI Inference Engine & Dual-Head Grad-CAM
-│   └── baselines.py                         # ResNet-50 & EfficientNet Comparative Baselines
+│   └── baselines.py                         # Verified benchmark table (CNN classes defined, not trained)
 │
 ├── explainability/
 │   ├── gradcam.py                           # Single-Image Grad-CAM Script
@@ -177,47 +204,49 @@ Roman-FYP/
 │
 ├── notebooks/
 │   ├── create_splits.py                     # Stratified 85/15 Dataset Split Generator
-│   ├── prepare_f_drive_dataset.py           # Parquet-to-Image Unpacker & Split Generator
 │   ├── verify_aptos_data.py                 # Automated Dataset Integrity Verification
+│   ├── cache_aptos_images.py                # Border crop + 512 px image cache for fast training
+│   ├── kaggle_experiments.py                # Multi-task experiment set (Kaggle or any GPU)
+│   ├── make_kaggle_bundle.py                # Builds kaggle_bundle/ for the Kaggle dataset
 │   └── DR_Grading_SwinTransformer_Pipeline.ipynb # Self-Contained Google Colab Notebook
 │
+├── kaggle_kernel/                           # Kaggle notebook (run.py + kernel-metadata.json)
+├── tests/                                   # pytest suite: 36 unit, integration, API and training tests
+├── evaluation_results_multitask_fpn/        # Metrics, predictions and the six retraining runs
+│
 └── docs/
-    ├── FYP_Final_Report_AUIC_7994_7927.docx # Official Abasyn University FYP Final Report (.docx)
+    ├── Thesis_Final_2026/                   # FYP thesis (.docx + .pdf), figures, diagrams, screenshots
     ├── FYP. Proposal_final 7994.7927.docx   # Official FYP Proposal Document (.docx)
-    ├── generate_official_fyp_doc.py         # Automated University Document Generator
+    ├── FYP_Defense_Presentation_AUIC_7994_7927.pptx # Defense slides
     ├── SYSTEM_ARCHITECTURE.md               # Detailed Architectural & Mathematical Spec
-    ├── VIVA_DEFENSE_QUESTIONS.md            # Top 28 Viva Q&A for FYP Examination
     ├── USER_GUIDE.md                        # Execution & Operational Manual
-    └── RESEARCH_PAPER_DRAFT.md              # Publication-Ready IEEE Research Paper Draft
+    └── RESEARCH_PAPER_DRAFT.md              # Research Paper Draft
 ```
 
 ---
 
 ## 🚀 Quick Start Guide
 
-### 0. Environment & Model Weights Setup
-Install Python dependencies (recommended inside a virtual environment, or run `setup_environment.bat` on Windows):
-```bash
-git clone https://github.com/Romee-1018/DR_Project.git
-cd DR_Project
-python -m venv .venv
-# Windows: .venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+### 0. Install and download the model weights
+The checkpoints are too large for git and are published as assets of the [v1.0 release](https://github.com/Romee-1018/RetinaAI/releases/tag/v1.0). Download both `.pth` files into `models/`:
+```powershell
+setup_environment.bat
+Invoke-WebRequest https://github.com/Romee-1018/RetinaAI/releases/download/v1.0/best_model_multitask_fpn.pth -OutFile models\best_model_multitask_fpn.pth
+Invoke-WebRequest https://github.com/Romee-1018/RetinaAI/releases/download/v1.0/best_model_20epoch_resumed.pth -OutFile models\best_model_20epoch_resumed.pth
 ```
-
-> **Note on Model Weights:** Pretrained checkpoints (`models/*.pth`, ~315–355 MB) exceed GitHub's 100 MB file limit and are excluded via `.gitignore`. Place `best_model_multitask_fpn.pth` inside `models/` (download from project releases or train with `python src/train_multitask_fpn.py`) before running inference.
+The four demo images in `data/sample_test_images` come from the APTOS 2019 dataset (Kaggle competition data) and are included for demonstration only.
 
 ### 1. Launch the Clinical Diagnostic Workstation
-Double-click [`run_app.bat`](run_app.bat) on Windows, or run:
-```bash
+Double click [`run_app.bat`](run_app.bat) or run:
+```powershell
 python app.py
 ```
-Open your browser at `http://127.0.0.1:7860` (API docs at `/docs`).
+Open your browser at `http://127.0.0.1:7860`.
 
 ### 2. Run CLI Diagnostic Inference
 Grade any retinal fundus image from the terminal and export an explainability plot:
 ```powershell
-python src/inference.py --image data/sample_test_images/case_01_retina_moderate.png
+python src/inference.py --image data/sample_test_images/case_03_grade2_moderate.png
 ```
 
 ### 3. Run Multi-Task Dual-Head Evaluation
@@ -225,10 +254,34 @@ python src/inference.py --image data/sample_test_images/case_01_retina_moderate.
 python src/evaluate_multitask.py
 ```
 
-### 4. Benchmark CNN Baselines
+### 4. Run the Automated Tests
 ```powershell
-python src/baselines.py
+.venv\Scripts\python.exe -m pytest tests -v
 ```
+
+### 5. Retraining the Multi-Task Model
+
+**Data.** The splits in `data/processed/splits` hold the official APTOS 2019 `id_code`s and ICDR grades. Get the 3,662 training images from the Kaggle competition (`aptos2019-blindness-detection`) or its mirror `RohanAi/Aptos-blindness-detection` on Hugging Face, then cache them:
+```powershell
+.venv\Scripts\python.exe notebooks\cache_aptos_images.py <folder with train_images>
+```
+Training and evaluation stop with an error if any split image is missing, and training refuses labels other than ICDR grades 0-4.
+
+**Local GPU.**
+```powershell
+.venv\Scripts\python.exe src\train_multitask_fpn.py --epochs 10 --amp --seed 7
+```
+Options: `--seed`, `--no_warm_start`, `--beta_ordinal 0`, `--preprocess ben_graham`, `--workers`, `--max_train_batches` (smoke test).
+
+**Kaggle GPU.** Build `kaggle_bundle/` (code, splits, baseline checkpoint), upload it as a private dataset and push `kaggle_kernel/`:
+```powershell
+.venv\Scripts\python.exe notebooks\make_kaggle_bundle.py <kaggle-username>
+.venv\Scripts\python.exe -m kaggle.cli datasets create -p kaggle_bundle --dir-mode zip
+.venv\Scripts\python.exe -m kaggle.cli kernels push -p kaggle_kernel
+```
+The notebook runs `notebooks/kaggle_experiments.py`: the main configuration with three seeds plus three ablations (no warm start, no ordinal loss, Ben Graham preprocessing). Results land in `/kaggle/working/results/<run>/` and can be fetched with `kaggle kernels output`. A `RUN_BUDGET_MIN` guard (default 330 min) stops new runs before the 6-hour weekly GPU quota runs out.
+
+**Another machine.** The same script runs anywhere: set `EXP_CODE` (project folder), `EXP_WORK` (output folder), `DR_IMAGE_DIR` (cached images) and `EXP_EPOCHS`, then run `python notebooks/kaggle_experiments.py`. On Windows laptops, set the power mode to *Best performance* and exempt Python from power throttling (`powercfg /powerthrottling disable /path <python.exe>`); a background job was otherwise about three times slower.
 
 ---
 
@@ -237,7 +290,7 @@ python src/baselines.py
 | Team Member | Registration # | Primary Role & Contributions |
 |---|---|---|
 | **Roman Uddin** | `AUIC-7994` | Swin Transformer V2 model architecture, Feature Pyramid Network (FPN) integration, Composite Multi-Task Ordinal Focal Loss formulation, differential AdamW optimization, and quantitative benchmarking. |
-| **Urooj Mueed** | `AUIC-7927` | Ophthalmic preprocessing pipeline, automated circular disc cropping, Ben Graham illumination normalization, Dual-Head Grad-CAM explainability, quantitative lesion index, and FastAPI + React/Vite Clinical Workstation development. |
+| **Urooj Mueed** | `AUIC-7927` | Ophthalmic preprocessing pipeline, automated circular disc cropping, Ben Graham illumination normalization, Dual-Head Grad-CAM explainability, quantitative lesion index, and the clinical workstation (FastAPI back end and React front end). |
 | **Joint Work** | — | Project proposal, thesis report documentation, experimental ablation study, and viva defense preparation. |
 
 **Supervisor:** **Dr. Sadaf Tanvir**, Department of Computing, Abasyn University Islamabad Campus.
@@ -251,9 +304,3 @@ python src/baselines.py
 3. Graham, B. (2015). *Kaggle Diabetic Retinopathy Detection Competition Winner's Report*.
 4. Selvaraju, R. R. et al. (2017). *Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization*. IEEE ICCV, pp. 618-626.
 5. Wilkinson, C. P. et al. (2003). *Proposed international clinical diabetic retinopathy and diabetic macular edema disease severity scales*. Ophthalmology, 110(9), 1677-1682.
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).

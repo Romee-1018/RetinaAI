@@ -71,10 +71,10 @@ export function BenchmarksView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-lg font-medium text-[var(--text-primary)]">
-              Live architectural ablation
+              Compare both models on the current image
             </h1>
             <p className="text-[13px] text-[var(--text-secondary)]">
-              Run the single-head baseline and proposed FPN multi-task model on the active retinal scan side by side
+              Runs the single-head baseline and the proposed multi-task FPN model on the same image and shows where they differ
             </p>
           </div>
 
@@ -100,7 +100,7 @@ export function BenchmarksView({
 
         {!activeSource && (
           <p className="text-xs text-[var(--text-muted)]">
-            Load a fundus scan in the Workstation tab first to enable live comparison
+            Load a fundus image on the Screening page first to compare both models on it
           </p>
         )}
 
@@ -281,6 +281,9 @@ export function BenchmarksView({
                         <td className="py-3 px-3">
                           <div className="font-medium text-[var(--text-primary)]">{row.model}</div>
                           <div className="text-xs text-[var(--text-muted)]">{row.paradigm}</div>
+                          {row.status && (
+                            <div className="mt-1 text-xs text-[var(--text-secondary)] max-w-xl">{row.status}</div>
+                          )}
                         </td>
                         <td className="py-3 px-3 text-center">
                           {row.fpn ? (
@@ -315,13 +318,13 @@ export function BenchmarksView({
                           )}
                         </td>
                         <td className="py-3 px-3 text-right font-mono-num font-medium text-[var(--text-primary)]">
-                          {row.accuracy.toFixed(2)}%
+                          {row.accuracy != null ? `${row.accuracy.toFixed(2)}%` : "not validated"}
                         </td>
                         <td
                           className="py-3 px-3 text-right font-mono-num font-medium"
                           style={{ color: highlight ? "var(--accent-ink)" : "var(--text-primary)" }}
                         >
-                          {row.qwk.toFixed(4)}
+                          {row.qwk != null ? row.qwk.toFixed(4) : "—"}
                         </td>
                         <td className="py-3 px-3 text-right font-mono-num font-medium text-[var(--text-primary)]">
                           {row.severe_recall != null ? `${row.severe_recall.toFixed(2)}%` : "—"}

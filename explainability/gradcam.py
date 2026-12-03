@@ -44,8 +44,7 @@ CHECKPOINT_PATH = (
 
 candidate_images = [
     PROJECT_ROOT / "data" / "raw" / "aptos" / "000c1434d8d7.png",
-    Path("F:/DiabeticRetinopathyDataset/images/retina_00000.png"),
-    PROJECT_ROOT / "data" / "sample_test_images" / "case_01_retina_moderate.png",
+    PROJECT_ROOT / "data" / "sample_test_images" / "case_03_grade2_moderate.png",
 ]
 IMAGE_PATH = next((p for p in candidate_images if p.exists()), candidate_images[0])
 

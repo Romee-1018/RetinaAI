@@ -38,6 +38,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 def get_dataset_paths():
     """Dynamically resolves dataset image directory and paired CSV splits."""
+    # Image folder only (for example Kaggle's read-only input), splits stay local.
+    image_dir = os.environ.get("DR_IMAGE_DIR")
+    if image_dir and Path(image_dir).exists():
+        splits = PROJECT_ROOT / "data" / "processed" / "splits"
+        return Path(image_dir), splits / "train.csv", splits / "val.csv"
+
     custom_dir = os.environ.get("DR_DATASET_DIR")
     if custom_dir and Path(custom_dir).exists():
         p = Path(custom_dir)
@@ -45,11 +51,6 @@ def get_dataset_paths():
         val_csv = p / "val.csv"
         img_dir = p / "images" if (p / "images").exists() else p
         return img_dir, train_csv, val_csv
-
-    # F: Drive dataset (high-throughput prepared dataset)
-    f_drive = Path("F:/DiabeticRetinopathyDataset")
-    if f_drive.exists() and (f_drive / "train.csv").exists() and (f_drive / "images").exists():
-        return f_drive / "images", f_drive / "train.csv", f_drive / "val.csv"
 
     # Local APTOS raw dataset
     raw_aptos = PROJECT_ROOT / "data" / "raw" / "aptos"
@@ -423,6 +424,22 @@ def make_weighted_sampler(
 # DATALOADERS
 # ============================================================
 
+def assert_split_images_present() -> Path:
+    """Fails loudly when any split image is missing, so training or evaluation
+    never runs on the sample-image fallback by accident."""
+    missing = []
+    for csv in (TRAIN_CSV, VAL_CSV):
+        for image_id in pd.read_csv(csv)["id_code"]:
+            if not (RAW_IMAGE_DIR / f"{image_id}.png").exists():
+                missing.append(image_id)
+    if missing:
+        raise FileNotFoundError(
+            f"{len(missing)} split images are missing from {RAW_IMAGE_DIR} "
+            f"(first: {missing[:3]}). Download APTOS 2019 and run notebooks/cache_aptos_images.py."
+        )
+    return RAW_IMAGE_DIR
+
+
 def get_dataloaders(
     batch_size: int = 4,
     num_workers: int = 0,
@@ -476,7 +493,8 @@ def get_dataloaders(
             batch_size=batch_size,
             sampler=sampler,
             num_workers=num_workers,
-            pin_memory=False
+            pin_memory=False,
+            persistent_workers=num_workers > 0
         )
 
     else:
@@ -486,7 +504,8 @@ def get_dataloaders(
             batch_size=batch_size,
             shuffle=True,
             num_workers=num_workers,
-            pin_memory=False
+            pin_memory=False,
+            persistent_workers=num_workers > 0
         )
 
     # Validation DataLoader
@@ -495,7 +514,8 @@ def get_dataloaders(
         batch_size=batch_size,
         shuffle=False,
         num_workers=num_workers,
-        pin_memory=False
+        pin_memory=False,
+        persistent_workers=num_workers > 0
     )
 
     return train_loader, val_loader

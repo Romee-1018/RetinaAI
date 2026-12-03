@@ -59,7 +59,7 @@ flowchart TD
         CAM_SEV --> QUANT["Quantitative Lesion Index (Involvement % & Peak Quadrant)"]
     end
     
-    H1 & H2 & CAM_SEV & CAM_TRI & QUANT --> UI["Clinical Diagnostic Workstation (Gradio Dashboard)"]
+    H1 & H2 & CAM_SEV & CAM_TRI & QUANT --> UI["Clinical Diagnostic Workstation (FastAPI + React)"]
 ```
 
 ---

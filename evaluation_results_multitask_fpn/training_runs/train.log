@@ -1,0 +1,78 @@
+{"started_utc": "2026-12-03 17:23:38", "budget_minutes": 100000.0, "common_args": ["--epochs", "30", "--batch_size", "16", "--amp", "--workers", "4"], "image_dir": "C:\\ml-runs\\Roman-FYP\\data\\raw\\aptos", "torch": "2.7.1+cu128", "cuda": "12.8", "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU", "gpu_count": 1}
+
+=== main_seed42: --epochs 30 --batch_size 16 --amp --workers 4 --seed 42 --transfer_checkpoint C:\ml-runs\Roman-FYP\models\best_model_20epoch_resumed.pth --save_path C:\ml-runs\Roman-FYP\runs\results\main_seed42\best_model_multitask_fpn.pth --history_path C:\ml-runs\Roman-FYP\runs\results\main_seed42\training_history.json
+Epoch [01/30] (183.4s) | Train Loss: 0.1955 | Val Loss: 0.8892 | Severity QWK: 0.9184 | Acc: 84.00% | Triage Sens: 96.9% | Spec: 91.7%
+Epoch [02/30] (180.6s) | Train Loss: 0.0986 | Val Loss: 1.1569 | Severity QWK: 0.9106 | Acc: 82.73% | Triage Sens: 97.8% | Spec: 91.1%
+Epoch [03/30] (229.8s) | Train Loss: 0.0939 | Val Loss: 1.4182 | Severity QWK: 0.9154 | Acc: 84.36% | Triage Sens: 94.6% | Spec: 93.0%
+Epoch [04/30] (229.1s) | Train Loss: 0.0962 | Val Loss: 1.4542 | Severity QWK: 0.9096 | Acc: 82.73% | Triage Sens: 95.5% | Spec: 91.7%
+Epoch [05/30] (234.8s) | Train Loss: 0.0782 | Val Loss: 1.6900 | Severity QWK: 0.9123 | Acc: 84.00% | Triage Sens: 94.2% | Spec: 93.3%
+Epoch [06/30] (247.8s) | Train Loss: 0.0661 | Val Loss: 1.5891 | Severity QWK: 0.9093 | Acc: 83.64% | Triage Sens: 94.2% | Spec: 93.0%
+Epoch [07/30] (239.9s) | Train Loss: 0.0668 | Val Loss: 1.6193 | Severity QWK: 0.9111 | Acc: 84.36% | Triage Sens: 92.8% | Spec: 93.6%
+Epoch [08/30] (233.3s) | Train Loss: 0.0590 | Val Loss: 1.7845 | Severity QWK: 0.9027 | Acc: 82.73% | Triage Sens: 91.9% | Spec: 94.2%
+Epoch [09/30] (244.8s) | Train Loss: 0.1073 | Val Loss: 1.8611 | Severity QWK: 0.9084 | Acc: 83.27% | Triage Sens: 93.3% | Spec: 93.6%
+Epoch [10/30] (213.1s) | Train Loss: 0.0547 | Val Loss: 2.1482 | Severity QWK: 0.9033 | Acc: 83.27% | Triage Sens: 93.7% | Spec: 93.9%
+Epoch [11/30] (75.9s) | Train Loss: 0.0596 | Val Loss: 2.2249 | Severity QWK: 0.9103 | Acc: 83.64% | Triage Sens: 97.3% | Spec: 91.4%
+Epoch [12/30] (122.2s) | Train Loss: 0.0704 | Val Loss: 2.2109 | Severity QWK: 0.9114 | Acc: 83.82% | Triage Sens: 95.5% | Spec: 92.4%
+Epoch [13/30] (120.6s) | Train Loss: 0.0601 | Val Loss: 2.1071 | Severity QWK: 0.9046 | Acc: 82.91% | Triage Sens: 93.3% | Spec: 93.3%
+Epoch [14/30] (107.1s) | Train Loss: 0.0597 | Val Loss: 1.9735 | Severity QWK: 0.9041 | Acc: 83.82% | Triage Sens: 93.7% | Spec: 93.3%
+Epoch [15/30] (107.4s) | Train Loss: 0.0480 | Val Loss: 2.3584 | Severity QWK: 0.9049 | Acc: 82.73% | Triage Sens: 91.0% | Spec: 93.3%
+Epoch [16/30] (106.8s) | Train Loss: 0.0416 | Val Loss: 1.9053 | Severity QWK: 0.9085 | Acc: 83.27% | Triage Sens: 90.6% | Spec: 94.5%
+Epoch [17/30] (108.0s) | Train Loss: 0.0530 | Val Loss: 1.8619 | Severity QWK: 0.9050 | Acc: 82.91% | Triage Sens: 90.6% | Spec: 93.6%
+Epoch [18/30] (107.5s) | Train Loss: 0.0464 | Val Loss: 2.3788 | Severity QWK: 0.9016 | Acc: 83.45% | Triage Sens: 89.7% | Spec: 94.5%
+Epoch [19/30] (107.7s) | Train Loss: 0.0576 | Val Loss: 2.3482 | Severity QWK: 0.9018 | Acc: 82.91% | Triage Sens: 91.0% | Spec: 93.6%
+Epoch [20/30] (108.1s) | Train Loss: 0.0313 | Val Loss: 2.0622 | Severity QWK: 0.9063 | Acc: 83.45% | Triage Sens: 93.7% | Spec: 93.6%
+Epoch [21/30] (107.5s) | Train Loss: 0.0257 | Val Loss: 2.3164 | Severity QWK: 0.9091 | Acc: 83.64% | Triage Sens: 93.7% | Spec: 93.3%
+Epoch [22/30] (109.1s) | Train Loss: 0.0409 | Val Loss: 2.2349 | Severity QWK: 0.9089 | Acc: 83.82% | Triage Sens: 93.7% | Spec: 93.6%
+Epoch [23/30] (107.3s) | Train Loss: 0.0297 | Val Loss: 2.3374 | Severity QWK: 0.9087 | Acc: 83.82% | Triage Sens: 94.2% | Spec: 93.0%
+Epoch [24/30] (107.6s) | Train Loss: 0.0151 | Val Loss: 2.2390 | Severity QWK: 0.9065 | Acc: 83.82% | Triage Sens: 92.8% | Spec: 93.6%
+Epoch [25/30] (107.2s) | Train Loss: 0.0341 | Val Loss: 2.3671 | Severity QWK: 0.9091 | Acc: 83.45% | Triage Sens: 93.7% | Spec: 92.0%
+Epoch [26/30] (107.5s) | Train Loss: 0.0249 | Val Loss: 2.2514 | Severity QWK: 0.9067 | Acc: 83.27% | Triage Sens: 93.7% | Spec: 91.7%
+Epoch [27/30] (107.1s) | Train Loss: 0.0352 | Val Loss: 2.2319 | Severity QWK: 0.9056 | Acc: 83.45% | Triage Sens: 92.4% | Spec: 93.6%
+Epoch [28/30] (113.5s) | Train Loss: 0.0228 | Val Loss: 2.0902 | Severity QWK: 0.9038 | Acc: 84.00% | Triage Sens: 92.4% | Spec: 93.9%
+Epoch [29/30] (152.6s) | Train Loss: 0.0236 | Val Loss: 2.2123 | Severity QWK: 0.9033 | Acc: 84.00% | Triage Sens: 91.5% | Spec: 94.8%
+Epoch [30/30] (107.7s) | Train Loss: 0.0415 | Val Loss: 2.2691 | Severity QWK: 0.8974 | Acc: 83.27% | Triage Sens: 90.1% | Spec: 94.8%
+======================================================================
+MULTI-TASK FPN SWIN TRANSFORMER V2 - CLINICAL VALIDATION
+Device: cuda
+======================================================================
+Loading weights from: C:\ml-runs\Roman-FYP\runs\results\main_seed42\best_model_multitask_fpn.pth
+[SwinV2_FPN_MultiTask] Restoring complete multi-task FPN weights from best_model_multitask_fpn.pth...
+[SwinV2_FPN_MultiTask] Checkpoint loaded successfully. Missing keys: 0, Unexpected keys: 0.
+Images: C:\ml-runs\Roman-FYP\data\raw\aptos
+Loaded validation set: 550 samples.
+
+Running inference on validation set...
+
+=================================================================
+CLINICAL EVALUATION REPORT: DUAL-HEAD MULTI-TASK FPN SWIN V2
+=================================================================
+TASK 1: CLINICAL TRIAGE (REFERABLE DR SCREENING)
+-----------------------------------------------------------------
+  Triage Accuracy:        93.82%
+  Clinical Sensitivity:   96.86%  (Recall for Sight-Threatening DR)
+  Clinical Specificity:   91.74%  (True Negative Rate)
+
+TASK 2: 5-STAGE SEVERITY GRADING
+-----------------------------------------------------------------
+  Overall Accuracy:       84.00%
+  Quadratic Weighted Kappa: 0.9184
+
+Classification Report (Severity):
+                  precision    recall  f1-score   support
+
+           No DR     0.9887    0.9668    0.9776       271
+            Mild     0.6522    0.5357    0.5882        56
+        Moderate     0.7458    0.8800    0.8073       150
+          Severe     0.4667    0.2414    0.3182        29
+Proliferative DR     0.6596    0.7045    0.6813        44
+
+        accuracy                         0.8400       550
+       macro avg     0.7026    0.6657    0.6745       550
+    weighted avg     0.8343    0.8400    0.8331       550
+
+=================================================================
+Dual confusion matrices saved to: C:\ml-runs\Roman-FYP\runs\results\main_seed42\dual_confusion_matrices.png
+Metrics saved to: C:\ml-runs\Roman-FYP\runs\results\main_seed42\metrics.json
+{"run": "main_seed42", "minutes": 74.9, "severity_accuracy": 0.84, "severity_qwk": 0.9183528857553991, "severity_macro_f1": 0.6745374366915877, "triage_sensitivity": 0.968609865470852, "triage_specificity": 0.9174311926605505}
+
+=== main_seed7: --epochs 30 --batch_size 16 --amp --workers 4 --seed 7 --transfer_checkpoint C:\ml-runs\Roman-FYP\models\best_model_20epoch_resumed.pth --save_path C:\ml-runs\Roman-FYP\runs\results\main_seed7\best_model_multitask_fpn.pth --history_path C:\ml-runs\Roman-FYP\runs\results\main_seed7\training_history.json

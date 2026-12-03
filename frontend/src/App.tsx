@@ -4,11 +4,13 @@ import {
   fetchSystemStatus,
   runClinicalAnalysis,
 } from "./api/client";
+import { AboutView } from "./components/AboutView";
 import { BenchmarksView } from "./components/BenchmarksView";
 import { ClinicalReportView } from "./components/ClinicalReportView";
 import { HeaderBar } from "./components/HeaderBar";
 import { PreprocessingLabView } from "./components/PreprocessingLabView";
-import { WorkstationView } from "./components/WorkstationView";
+import { ResearchView } from "./components/ResearchView";
+import { ScreeningView } from "./components/ScreeningView";
 import type {
   ActiveScanSource,
   AnalysisResult,
@@ -16,6 +18,7 @@ import type {
   ModelType,
   PreprocessMode,
   ReportMetadata,
+  ResearchTab,
   SampleCaseInfo,
   SystemStatus,
   ThemeMode,
@@ -23,8 +26,15 @@ import type {
 } from "./types/clinical";
 
 export function App() {
-  const [theme, setTheme] = useState<ThemeMode>("dark");
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("workstation");
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return localStorage.getItem("retinaai-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("screening");
+  const [researchTab, setResearchTab] = useState<ResearchTab>("comparison");
   const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
   const [samples, setSamples] = useState<SampleCaseInfo[]>([]);
 
@@ -39,16 +49,25 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   const [reportMetadata, setReportMetadata] = useState<ReportMetadata>({
-    patientId: "AUIC-DR-2026-01",
-    patientName: "De-identified Screening Patient",
-    clinicianName: "Attending Ophthalmologist",
+    patientId: "DR-2026-0001",
+    patientName: "",
+    clinicianName: "",
     clinicianNotes: "",
     studyDate: "",
   });
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("retinaai-theme", theme);
+    } catch {
+      // storage unavailable; theme still applies for this session
+    }
   }, [theme]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   useEffect(() => {
     fetchSampleCases()
@@ -130,15 +149,17 @@ export function App() {
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
         systemStatus={systemStatus}
-        lastLatencyMs={analysis?.inference_ms ?? null}
+        hasResult={analysis !== null}
       />
 
-      <main className="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-6">
-        {activeTab === "workstation" && (
-          <WorkstationView
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+        {activeTab === "screening" && (
+          <ScreeningView
             activeSource={activeSource}
             onSelectSource={handleSelectSource}
             samples={samples}
+            metadata={reportMetadata}
+            onMetadataChange={setReportMetadata}
             modelType={modelType}
             onModelTypeChange={setModelType}
             preprocessMode={preprocessMode}
@@ -156,39 +177,51 @@ export function App() {
           />
         )}
 
-        {activeTab === "preprocessing" && (
-          <PreprocessingLabView
-            activeSource={activeSource}
-            samples={samples}
-            onSelectSource={(src) => handleSelectSource(src, false)}
-            onRunWithMode={(mode) => {
-              setPreprocessMode(mode);
-              setActiveTab("workstation");
-              if (activeSource) {
-                void executeAnalysis(activeSource, mode);
-              }
-            }}
-          />
-        )}
-
-        {activeTab === "benchmarks" && (
-          <BenchmarksView
-            activeSource={activeSource}
-            preprocessMode={preprocessMode}
-            eyeLaterality={eyeLaterality}
-            lesionThreshold={lesionThreshold}
-          />
-        )}
-
         {activeTab === "report" && (
           <ClinicalReportView
             analysis={analysis}
             metadata={reportMetadata}
             onMetadataChange={setReportMetadata}
-            onBackToWorkstation={() => setActiveTab("workstation")}
+            onBackToWorkstation={() => setActiveTab("screening")}
           />
         )}
+
+        {activeTab === "research" && (
+          <ResearchView
+            tab={researchTab}
+            onTabChange={setResearchTab}
+            comparison={
+              <BenchmarksView
+                activeSource={activeSource}
+                preprocessMode={preprocessMode}
+                eyeLaterality={eyeLaterality}
+                lesionThreshold={lesionThreshold}
+              />
+            }
+            preprocessing={
+              <PreprocessingLabView
+                activeSource={activeSource}
+                samples={samples}
+                onSelectSource={(src) => handleSelectSource(src, false)}
+                onRunWithMode={(mode) => {
+                  setPreprocessMode(mode);
+                  setActiveTab("screening");
+                  if (activeSource) {
+                    void executeAnalysis(activeSource, mode);
+                  }
+                }}
+              />
+            }
+          />
+        )}
+
+        {activeTab === "about" && <AboutView systemStatus={systemStatus} />}
       </main>
+
+      <footer className="no-print border-t border-[var(--border-subtle)] py-4 text-center text-xs text-[var(--text-muted)]">
+        RetinaAI · Final Year Project, Department of Computing, Abasyn University Islamabad Campus · For decision
+        support only, not for diagnosis
+      </footer>
     </div>
   );
 }

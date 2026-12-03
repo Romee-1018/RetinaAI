@@ -41,7 +41,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from src.model_fpn_multitask import SwinV2_FPN_MultiTask
-from src.dataset import get_dataloaders
+from src.dataset import get_dataloaders, assert_split_images_present, VAL_CSV
 
 CLASS_NAMES_SEVERITY = ["No DR", "Mild", "Moderate", "Severe", "Proliferative DR"]
 CLASS_NAMES_TRIAGE = ["Non-Referable DR", "Referable DR"]
@@ -109,6 +109,7 @@ def main():
     parser.add_argument("--weights", type=str, default=None, help="Path to checkpoint")
     parser.add_argument("--outdir", type=str, default="evaluation_results_multitask_fpn", help="Output directory")
     parser.add_argument("--max_batches", type=int, default=None, help="Maximum validation batches to evaluate (None for full evaluation)")
+    parser.add_argument("--preprocess", type=str, default="raw", choices=["raw", "ben_graham", "clahe"], help="Fundus preprocessing used in training")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -141,8 +142,9 @@ def main():
     model.eval()
 
     # Load Validation Set
+    print(f"Images: {assert_split_images_present()}")
     try:
-        _, val_loader = get_dataloaders(batch_size=8, num_workers=0)
+        _, val_loader = get_dataloaders(batch_size=8, num_workers=0, preprocess_mode=args.preprocess)
         print(f"Loaded validation set: {len(val_loader.dataset)} samples.")
     except Exception as e:
         print(f"Could not load validation dataloader: {e}")
@@ -206,6 +208,31 @@ def main():
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     plot_dual_confusion_matrices(cm_sev, cm_tri, outdir / "dual_confusion_matrices.png")
+
+    import json
+    import pandas as pd
+    p_, r_, f_, sup_ = precision_recall_fscore_support(s_targets, s_preds, labels=list(range(5)), zero_division=0)
+    report = {
+        "weights": str(weights_path),
+        "preprocess": args.preprocess,
+        "n": int(len(s_targets)),
+        "severity_accuracy": float(sev_acc),
+        "severity_qwk": float(sev_qwk),
+        "severity_macro_f1": float(np.mean(f_)),
+        "per_class": {CLASS_NAMES_SEVERITY[i]: {"precision": float(p_[i]), "recall": float(r_[i]), "f1": float(f_[i]), "support": int(sup_[i])} for i in range(5)},
+        "triage_accuracy": float(tri_acc),
+        "triage_sensitivity": float(sensitivity),
+        "triage_specificity": float(specificity),
+        "triage_counts": {"tp": int(tp), "fn": int(fn), "tn": int(tn), "fp": int(fp)},
+        "severity_confusion_matrix": cm_sev.tolist(),
+        "triage_confusion_matrix": cm_tri.tolist(),
+    }
+    (outdir / "metrics.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if args.max_batches is None:
+        ids = pd.read_csv(VAL_CSV)["id_code"].tolist()
+        pd.DataFrame({"id_code": ids, "true_grade": s_targets, "pred_grade": s_preds,
+                      "true_referable": t_targets, "pred_referable": t_preds}).to_csv(outdir / "val_predictions.csv", index=False)
+    print(f"Metrics saved to: {outdir / 'metrics.json'}")
 
 
 if __name__ == "__main__":

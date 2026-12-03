@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\RoMi kh\Desktop\Roman-FYP\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\RoMi kh\Desktop\Roman-FYP
+plugins: anyio-4.16.0, platformdirs-4.14.9
+collecting ... collected 36 items
+
+tests/test_api.py::test_it01_health PASSED                               [  2%]
+tests/test_api.py::test_it02_system_status_reports_checkpoints PASSED    [  5%]
+tests/test_api.py::test_it03_sample_list_and_image PASSED                [  8%]
+tests/test_api.py::test_it04_unknown_sample_returns_404 PASSED           [ 11%]
+tests/test_api.py::test_it05_preprocess_preview_returns_three_modes PASSED [ 13%]
+tests/test_api.py::test_it06_analyze_sample[multitask_fpn] PASSED        [ 16%]
+tests/test_api.py::test_it06_analyze_sample[baseline] PASSED             [ 19%]
+tests/test_api.py::test_it07_analyze_uploaded_file PASSED                [ 22%]
+tests/test_api.py::test_it08_analyze_rejects_blank_image PASSED          [ 25%]
+tests/test_api.py::test_it09_analyze_rejects_non_image_file PASSED       [ 27%]
+tests/test_api.py::test_it10_analyze_without_input PASSED                [ 30%]
+tests/test_api.py::test_it11_ablation_runs_both_models PASSED            [ 33%]
+tests/test_api.py::test_it12_benchmarks_payload PASSED                   [ 36%]
+tests/test_api.py::test_it13_unknown_benchmark_figure_404 PASSED         [ 38%]
+tests/test_api.py::test_it14_docx_report_is_valid_word_file PASSED       [ 41%]
+tests/test_api.py::test_it15_spa_fallback_and_unknown_api PASSED         [ 44%]
+tests/test_preprocessing.py::test_ut01_crop_removes_black_border PASSED  [ 47%]
+tests/test_preprocessing.py::test_ut02_crop_all_black_returns_input_unchanged PASSED [ 50%]
+tests/test_preprocessing.py::test_ut03_ben_graham_keeps_shape_and_dtype PASSED [ 52%]
+tests/test_preprocessing.py::test_ut04_clahe_keeps_shape_and_changes_contrast PASSED [ 55%]
+tests/test_preprocessing.py::test_ut05_pipeline_outputs_224_for_each_mode[raw] PASSED [ 58%]
+tests/test_preprocessing.py::test_ut05_pipeline_outputs_224_for_each_mode[ben_graham] PASSED [ 61%]
+tests/test_preprocessing.py::test_ut05_pipeline_outputs_224_for_each_mode[clahe] PASSED [ 63%]
+tests/test_preprocessing.py::test_ut06_pipeline_accepts_grayscale PASSED [ 66%]
+tests/test_preprocessing.py::test_ut07_pipeline_rejects_unsupported_input PASSED [ 69%]
+tests/test_quality_and_model.py::test_ut08_quality_rejects_tiny_image PASSED [ 72%]
+tests/test_quality_and_model.py::test_ut09_quality_rejects_flat_image PASSED [ 75%]
+tests/test_quality_and_model.py::test_ut10_quality_warns_on_non_retinal_colours PASSED [ 77%]
+tests/test_quality_and_model.py::test_ut11_quality_accepts_real_fundus PASSED [ 80%]
+tests/test_quality_and_model.py::test_ut12_multitask_checkpoint_loads_completely PASSED [ 83%]
+tests/test_quality_and_model.py::test_ut13_forward_pass_shapes[multitask_fpn-keys0] PASSED [ 86%]
+tests/test_quality_and_model.py::test_ut13_forward_pass_shapes[baseline-None] PASSED [ 88%]
+tests/test_training.py::test_ut14_warm_start_transfers_whole_backbone PASSED [ 91%]
+tests/test_training.py::test_ut15_warm_start_rejects_unrelated_checkpoint PASSED [ 94%]
+tests/test_training.py::test_ut16_split_guard_reports_missing_images PASSED [ 97%]
+tests/test_training.py::test_ut17_splits_use_icdr_grades PASSED          [100%]
+
+- generated xml file: C:\Users\RoMi kh\Desktop\Roman-FYP\tests\results\junit.xml -
+============================= 36 passed in 16.20s =============================

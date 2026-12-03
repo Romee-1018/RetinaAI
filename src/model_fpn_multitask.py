@@ -36,6 +36,7 @@ from typing import Dict, Tuple, List, Optional, Union
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import re
 import timm
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -234,14 +235,23 @@ class SwinV2_FPN_MultiTask(nn.Module):
         # Filter backbone weights matching our feature extractor
         backbone_dict = {}
         transferred_count = 0
+        # The baseline names its stages "stages.N"; the features_only backbone
+        # used here names them "stages_N". Map the keys so the weights really load.
+        own_keys = set(self.backbone.state_dict().keys())
         for k, v in state_dict.items():
             if k.startswith("backbone.") and not k.startswith("backbone.head"):
-                key_in_model = k.replace("backbone.", "")
-                backbone_dict[key_in_model] = v
-                transferred_count += 1
+                key_in_model = re.sub(r"^stages\.(\d+)\.", lambda mt: f"stages_{mt.group(1)}.", k[len("backbone."):])
+                if key_in_model in own_keys:
+                    backbone_dict[key_in_model] = v
 
         missing, unexpected = self.backbone.load_state_dict(backbone_dict, strict=False)
-        print(f"[SwinV2_FPN_MultiTask] Successfully transferred {transferred_count} backbone weight tensors.")
+        transferred_count = len(backbone_dict)
+        print(
+            f"[SwinV2_FPN_MultiTask] Transferred {transferred_count} of {len(own_keys)} backbone tensors "
+            f"({len(missing)} left at their initial values)."
+        )
+        if transferred_count < 0.9 * len(own_keys):
+            raise RuntimeError("Backbone warm start failed: most weights did not match.")
         return transferred_count
 
     def load_pretrained_weights(self, checkpoint_path: Union[str, Path]):

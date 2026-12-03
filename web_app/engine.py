@@ -120,33 +120,35 @@ CLINICAL_STAGE_PROFILES: Dict[int, Dict[str, str]] = {
 }
 
 CURATED_SAMPLES: List[Dict[str, str]] = [
+    # Real APTOS 2019 photographs (Hugging Face mirror sngsfydy/aptos) with their dataset grade.
+    # They may belong to the training data, so they demonstrate the workflow, not model accuracy.
     {
         "id": "case_01",
-        "filename": "case_01_retina_moderate.png",
-        "title": "Case 01 · Reference Fundus A",
-        "subtitle": "APTOS Sample (Moderate File)",
-        "clinical_note": "Standard posterior-pole fundus photograph for multi-scale FPN micro-lesion inspection.",
+        "filename": "case_01_grade0_no_dr.png",
+        "title": "Case 01 · Grade 0",
+        "subtitle": "APTOS 2019 · labelled No DR",
+        "clinical_note": "Healthy retina: expected outcome is routine rescreening.",
     },
     {
         "id": "case_02",
-        "filename": "case_02_retina_mild.png",
-        "title": "Case 02 · Reference Fundus B",
-        "subtitle": "APTOS Sample (Mild File)",
-        "clinical_note": "Early microvascular screening photograph suited for Ben Graham vs. CLAHE contrast comparison.",
+        "filename": "case_02_grade1_mild.png",
+        "title": "Case 02 · Grade 1",
+        "subtitle": "APTOS 2019 · labelled Mild NPDR",
+        "clinical_note": "Microaneurysms only: non-referable, rescreen in 6 to 12 months.",
     },
     {
         "id": "case_03",
-        "filename": "case_03_retina_proliferative.png",
-        "title": "Case 03 · Reference Fundus C",
-        "subtitle": "APTOS Sample (Proliferative File)",
-        "clinical_note": "High-contrast fundus capture illustrating optic disc and macular vessel saliency localization.",
+        "filename": "case_03_grade2_moderate.png",
+        "title": "Case 03 · Grade 2",
+        "subtitle": "APTOS 2019 · labelled Moderate NPDR",
+        "clinical_note": "Hemorrhages and exudates: referable, the decision banner should ask for referral.",
     },
     {
         "id": "case_04",
-        "filename": "case_04_retina_contra_eye.png",
-        "title": "Case 04 · Contra-Lateral Eye",
-        "subtitle": "Lateral Anatomy Comparison",
-        "clinical_note": "Opposite ocular orientation; test switching OD (Right) vs. OS (Left) quadrant mapping.",
+        "filename": "case_04_grade2_moderate_b.png",
+        "title": "Case 04 · Grade 2",
+        "subtitle": "APTOS 2019 · labelled Moderate NPDR",
+        "clinical_note": "Second referable example; try switching OD / OS to see the quadrant labels mirror.",
     },
 ]
 
@@ -627,28 +629,10 @@ def get_benchmarks_payload() -> Dict[str, Any]:
     metadata_path = PROJECT_ROOT / "models" / "model_metadata.json"
     metadata = json.loads(metadata_path.read_text(encoding="utf-8")) if metadata_path.exists() else {}
 
-    from src.baselines import REFERENCE_BENCHMARKS
-
     baseline_meta = metadata.get("trained_models", {}).get("baseline_model", {})
     proposed_meta = metadata.get("trained_models", {}).get("proposed_multitask_fpn_model", {})
 
-    # Build clean model comparison rows grounded strictly in repository files
-    cnn_rows = []
-    for name, vals in REFERENCE_BENCHMARKS.items():
-        if "ResNet" in name or "EfficientNet" in name:
-            cnn_rows.append(
-                {
-                    "model": name,
-                    "paradigm": vals["Architectural Paradigm"],
-                    "fpn": False,
-                    "multitask": False,
-                    "accuracy": round(vals["Accuracy"] * 100, 2),
-                    "qwk": round(vals["Quadratic Weighted Kappa (QWK)"], 4),
-                    "macro_f1": round(vals["Macro F1"], 4),
-                    "severe_recall": None,
-                }
-            )
-
+    # Only models with a checkpoint and saved evaluation outputs are listed.
     swin_baseline_row = {
         "model": baseline_meta.get("name", "Swin Transformer V2 (Single-Head)"),
         "paradigm": "Hierarchical Shifted-Window Self-Attention",
@@ -656,7 +640,7 @@ def get_benchmarks_payload() -> Dict[str, Any]:
         "multitask": False,
         "accuracy": round(baseline_meta.get("severity_accuracy", 0.8418) * 100, 2),
         "qwk": round(baseline_meta.get("quadratic_weighted_kappa", 0.9112), 4),
-        "macro_f1": round(REFERENCE_BENCHMARKS["Swin Transformer V2 (Proposed)"]["Macro F1"], 4),
+        "macro_f1": round(baseline_meta.get("macro_f1", 0.6777), 4),
         "severe_recall": round(baseline_meta.get("severe_recall", 0.2759) * 100, 2),
     }
 
@@ -665,16 +649,17 @@ def get_benchmarks_payload() -> Dict[str, Any]:
         "paradigm": "Multi-Scale FPN (P1–P4) + Ordinal Focal Loss + Dual Clinical Heads",
         "fpn": True,
         "multitask": True,
-        "accuracy": round(proposed_meta.get("severity_accuracy", 0.9167) * 100, 2),
-        "qwk": round(proposed_meta.get("quadratic_weighted_kappa", 0.9164), 4),
-        "macro_f1": None,
-        "severe_recall": round(proposed_meta.get("severe_recall", 0.5455) * 100, 2),
+        "accuracy": round(proposed_meta["severity_accuracy"] * 100, 2) if "severity_accuracy" in proposed_meta else None,
+        "qwk": round(proposed_meta["quadratic_weighted_kappa"], 4) if "quadratic_weighted_kappa" in proposed_meta else None,
+        "macro_f1": round(proposed_meta["macro_f1"], 4) if "macro_f1" in proposed_meta else None,
+        "severe_recall": round(proposed_meta["severe_recall"] * 100, 2) if "severe_recall" in proposed_meta else None,
+        "status": proposed_meta.get("validation_status", "Not validated"),
     }
 
     figures = []
     dual_cm = PROJECT_ROOT / "evaluation_results_multitask_fpn" / "dual_confusion_matrices.png"
     base_cm = PROJECT_ROOT / "evaluation_results_20epoch_resumed" / "confusion_matrix.png"
-    if dual_cm.exists():
+    if dual_cm.exists() and "severity_accuracy" in proposed_meta:  # written by src/evaluate_multitask.py on the 550-image split
         figures.append(
             {
                 "id": "dual_confusion_matrices",
@@ -696,7 +681,7 @@ def get_benchmarks_payload() -> Dict[str, Any]:
         "proposed_metrics": proposed_meta,
         "baseline_metrics": baseline_meta,
         "ablation_highlights": metadata.get("ablation_highlights", {}),
-        "comparison_table": cnn_rows + [swin_baseline_row, swin_proposed_row],
+        "comparison_table": [swin_baseline_row, swin_proposed_row],
         "figures": figures,
     }
 

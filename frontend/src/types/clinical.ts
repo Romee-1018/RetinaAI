@@ -1,7 +1,8 @@
 export type ModelType = "multitask_fpn" | "baseline";
 export type PreprocessMode = "raw" | "ben_graham" | "clahe";
 export type EyeLaterality = "OD" | "OS";
-export type WorkspaceTab = "workstation" | "preprocessing" | "benchmarks" | "report";
+export type WorkspaceTab = "screening" | "report" | "research" | "about";
+export type ResearchTab = "preprocessing" | "comparison";
 export type ThemeMode = "dark" | "light";
 export type HeatmapPalette = "jet" | "inferno" | "lesion_mask";
 
@@ -139,10 +140,11 @@ export interface BenchmarkRow {
   paradigm: string;
   fpn: boolean;
   multitask: boolean;
-  accuracy: number;
-  qwk: number;
+  accuracy: number | null;
+  qwk: number | null;
   macro_f1: number | null;
   severe_recall: number | null;
+  status?: string;
 }
 
 export interface BenchmarksPayload {

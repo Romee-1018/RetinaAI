@@ -130,7 +130,7 @@ export function PreprocessingLabView({
       {!activeSource && (
         <div className="clinical-panel rounded-2xl p-10 text-center space-y-4">
           <p className="text-[13px] text-[var(--text-secondary)]">
-            No retinal scan selected yet. Pick a sample case above or upload an image in the Workstation
+            No retinal scan selected yet. Pick a sample case above or upload an image on the Screening page
           </p>
           {samples.length > 0 && (
             <button
