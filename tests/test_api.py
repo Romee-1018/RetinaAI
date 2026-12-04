@@ -78,6 +78,17 @@ def test_it08_analyze_rejects_blank_image(client):
     assert r.status_code == 422
 
 
+def test_it16_analyze_rejects_non_fundus_photo(client):
+    from sklearn.datasets import load_sample_image
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.fromarray(load_sample_image("china.jpg")).save(buf, format="JPEG")
+    r = client.post("/api/analyze", files={"file": ("photo.jpg", buf.getvalue(), "image/jpeg")})
+    assert r.status_code == 422
+    assert "Not recognised as a retinal fundus" in r.text
+
+
 def test_it09_analyze_rejects_non_image_file(client):
     r = client.post("/api/analyze", files={"file": ("notes.txt", b"not an image", "text/plain")})
     assert r.status_code == 400
