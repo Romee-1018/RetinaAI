@@ -1,27 +1,27 @@
 ======================================================================
 DIABETIC RETINOPATHY MULTI-TASK FPN SWIN TRANSFORMER V2 TRAINING
 Device: cuda | Epochs: 10 | Batch Size: 16
-Config: {'epochs': 10, 'batch_size': 16, 'backbone_lr': 1e-05, 'head_lr': 0.0001, 'weight_decay': 0.01, 'transfer_checkpoint': 'C:\\ml-runs\\Roman-FYP\\models\\best_model_20epoch_resumed.pth', 'save_path': 'C:\\ml-runs\\Roman-FYP\\runs\\results\\no_warm_start\\best_model_multitask_fpn.pth', 'seed': 42, 'history_path': 'C:\\ml-runs\\Roman-FYP\\runs\\results\\no_warm_start\\training_history.json', 'no_warm_start': True, 'beta_ordinal': 0.5, 'lambda_triage': 0.4, 'preprocess': 'raw', 'amp': True, 'workers': 4, 'max_train_batches': 0}
+Config: {'epochs': 10, 'batch_size': 16, 'backbone_lr': 1e-05, 'head_lr': 0.0001, 'weight_decay': 0.01, 'transfer_checkpoint': 'C:\\ml-runs\\Roman-FYP\\runs_v2\\baseline\\best_model_baseline.pth', 'save_path': 'C:\\ml-runs\\Roman-FYP\\runs_v2\\results\\no_warm_start\\best_model_multitask_fpn.pth', 'seed': 42, 'history_path': 'C:\\ml-runs\\Roman-FYP\\runs_v2\\results\\no_warm_start\\training_history.json', 'no_warm_start': True, 'beta_ordinal': 0.5, 'lambda_triage': 0.4, 'preprocess': 'raw', 'amp': True, 'workers': 4, 'max_train_batches': 0}
 ======================================================================
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Warm start disabled: backbone uses ImageNet weights only.
 Images: C:\ml-runs\Roman-FYP\data\raw\aptos
-Loaded 3112 training and 550 validation samples.
-Epoch [01/10] (110.5s) | Train Loss: 0.8480 | Val Loss: 0.6811 | Severity QWK: 0.7804 | Acc: 64.91% | Triage Sens: 94.6% | Spec: 92.0%
-  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.7804)
-Epoch [02/10] (45.9s) | Train Loss: 0.4942 | Val Loss: 0.4946 | Severity QWK: 0.8428 | Acc: 73.27% | Triage Sens: 91.5% | Spec: 93.9%
-  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8428)
-Epoch [03/10] (46.9s) | Train Loss: 0.4057 | Val Loss: 0.5319 | Severity QWK: 0.8430 | Acc: 71.09% | Triage Sens: 93.3% | Spec: 91.4%
-  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8430)
-Epoch [04/10] (46.7s) | Train Loss: 0.3156 | Val Loss: 0.5529 | Severity QWK: 0.8717 | Acc: 76.73% | Triage Sens: 83.4% | Spec: 97.2%
-  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8717)
-Epoch [05/10] (47.3s) | Train Loss: 0.2404 | Val Loss: 0.5547 | Severity QWK: 0.8647 | Acc: 76.91% | Triage Sens: 88.3% | Spec: 96.0%
-Epoch [06/10] (47.4s) | Train Loss: 0.2029 | Val Loss: 0.5400 | Severity QWK: 0.8946 | Acc: 80.36% | Triage Sens: 96.0% | Spec: 92.0%
-  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8946)
-Epoch [07/10] (47.7s) | Train Loss: 0.1828 | Val Loss: 0.6266 | Severity QWK: 0.8806 | Acc: 80.18% | Triage Sens: 94.2% | Spec: 92.0%
-Epoch [08/10] (47.6s) | Train Loss: 0.1419 | Val Loss: 0.6592 | Severity QWK: 0.8880 | Acc: 80.73% | Triage Sens: 91.9% | Spec: 92.7%
-Epoch [09/10] (46.8s) | Train Loss: 0.1300 | Val Loss: 0.6614 | Severity QWK: 0.8954 | Acc: 81.82% | Triage Sens: 93.7% | Spec: 93.6%
-  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8954)
-Epoch [10/10] (47.4s) | Train Loss: 0.1054 | Val Loss: 0.7068 | Severity QWK: 0.8924 | Acc: 82.36% | Triage Sens: 92.4% | Spec: 93.6%
+Loaded 2562 training and 550 validation samples.
+Epoch [01/10] (54.2s) | Train Loss: 0.8883 | Val Loss: 0.4929 | Severity QWK: 0.8522 | Acc: 68.73% | Triage Sens: 91.9% | Spec: 91.4%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs_v2\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8522)
+Epoch [02/10] (24.2s) | Train Loss: 0.5232 | Val Loss: 0.5118 | Severity QWK: 0.8477 | Acc: 66.73% | Triage Sens: 93.3% | Spec: 91.7%
+Epoch [03/10] (24.3s) | Train Loss: 0.4051 | Val Loss: 0.5075 | Severity QWK: 0.8316 | Acc: 67.09% | Triage Sens: 98.7% | Spec: 84.7%
+Epoch [04/10] (24.2s) | Train Loss: 0.3147 | Val Loss: 0.5000 | Severity QWK: 0.8655 | Acc: 74.55% | Triage Sens: 96.0% | Spec: 90.2%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs_v2\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8655)
+Epoch [05/10] (24.2s) | Train Loss: 0.2649 | Val Loss: 0.4773 | Severity QWK: 0.8713 | Acc: 78.18% | Triage Sens: 96.4% | Spec: 90.5%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs_v2\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8713)
+Epoch [06/10] (24.3s) | Train Loss: 0.2078 | Val Loss: 0.7055 | Severity QWK: 0.8510 | Acc: 79.64% | Triage Sens: 85.2% | Spec: 98.2%
+Epoch [07/10] (24.3s) | Train Loss: 0.2079 | Val Loss: 0.7439 | Severity QWK: 0.8909 | Acc: 82.91% | Triage Sens: 91.5% | Spec: 95.4%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs_v2\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8909)
+Epoch [08/10] (24.3s) | Train Loss: 0.1871 | Val Loss: 0.6053 | Severity QWK: 0.8963 | Acc: 83.09% | Triage Sens: 94.6% | Spec: 94.5%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs_v2\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.8963)
+Epoch [09/10] (24.5s) | Train Loss: 0.1235 | Val Loss: 0.6286 | Severity QWK: 0.9010 | Acc: 83.09% | Triage Sens: 94.2% | Spec: 94.2%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs_v2\results\no_warm_start\best_model_multitask_fpn.pth (QWK: 0.9010)
+Epoch [10/10] (24.3s) | Train Loss: 0.0962 | Val Loss: 0.7651 | Severity QWK: 0.8925 | Acc: 82.36% | Triage Sens: 91.9% | Spec: 95.7%
 
 Training completed successfully.

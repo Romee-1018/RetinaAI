@@ -41,7 +41,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from src.model_fpn_multitask import SwinV2_FPN_MultiTask
-from src.dataset import get_dataloaders, assert_split_images_present, VAL_CSV
+from src.dataset import get_eval_loader, assert_split_images_present, split_csv
 
 CLASS_NAMES_SEVERITY = ["No DR", "Mild", "Moderate", "Severe", "Proliferative DR"]
 CLASS_NAMES_TRIAGE = ["Non-Referable DR", "Referable DR"]
@@ -110,6 +110,7 @@ def main():
     parser.add_argument("--outdir", type=str, default="evaluation_results_multitask_fpn", help="Output directory")
     parser.add_argument("--max_batches", type=int, default=None, help="Maximum validation batches to evaluate (None for full evaluation)")
     parser.add_argument("--preprocess", type=str, default="raw", choices=["raw", "ben_graham", "clahe"], help="Fundus preprocessing used in training")
+    parser.add_argument("--split", type=str, default="val", choices=["val", "test"], help="Evaluation split: val (model selection) or test (final results)")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -144,8 +145,8 @@ def main():
     # Load Validation Set
     print(f"Images: {assert_split_images_present()}")
     try:
-        _, val_loader = get_dataloaders(batch_size=8, num_workers=0, preprocess_mode=args.preprocess)
-        print(f"Loaded validation set: {len(val_loader.dataset)} samples.")
+        val_loader = get_eval_loader(args.split, batch_size=8, num_workers=0, preprocess_mode=args.preprocess)
+        print(f"Loaded {args.split} set: {len(val_loader.dataset)} samples.")
     except Exception as e:
         print(f"Could not load validation dataloader: {e}")
         return
@@ -213,6 +214,8 @@ def main():
     import pandas as pd
     p_, r_, f_, sup_ = precision_recall_fscore_support(s_targets, s_preds, labels=list(range(5)), zero_division=0)
     report = {
+        "split": args.split,
+        "n_images": int(len(s_targets)),
         "weights": str(weights_path),
         "preprocess": args.preprocess,
         "n": int(len(s_targets)),
@@ -229,9 +232,9 @@ def main():
     }
     (outdir / "metrics.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     if args.max_batches is None:
-        ids = pd.read_csv(VAL_CSV)["id_code"].tolist()
+        ids = pd.read_csv(split_csv(args.split))["id_code"].tolist()
         pd.DataFrame({"id_code": ids, "true_grade": s_targets, "pred_grade": s_preds,
-                      "true_referable": t_targets, "pred_referable": t_preds}).to_csv(outdir / "val_predictions.csv", index=False)
+                      "true_referable": t_targets, "pred_referable": t_preds}).to_csv(outdir / f"{args.split}_predictions.csv", index=False)
     print(f"Metrics saved to: {outdir / 'metrics.json'}")
 
 

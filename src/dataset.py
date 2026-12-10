@@ -63,6 +63,16 @@ def get_dataset_paths():
 
 RAW_IMAGE_DIR, TRAIN_CSV, VAL_CSV = get_dataset_paths()
 SPLITS_DIR = TRAIN_CSV.parent
+# Independent test split (notebooks/create_test_split.py): never used for training
+# or for choosing the best epoch, only for the final results.
+TEST_CSV = SPLITS_DIR / "test.csv"
+
+
+def split_csv(split: str) -> Path:
+    """CSV file of an evaluation split: "val" or "test"."""
+    if split not in ("val", "test"):
+        raise ValueError(f"Unknown split {split!r}; use 'val' or 'test'")
+    return VAL_CSV if split == "val" else TEST_CSV
 
 
 # ============================================================
@@ -428,7 +438,9 @@ def assert_split_images_present() -> Path:
     """Fails loudly when any split image is missing, so training or evaluation
     never runs on the sample-image fallback by accident."""
     missing = []
-    for csv in (TRAIN_CSV, VAL_CSV):
+    for csv in (TRAIN_CSV, VAL_CSV, TEST_CSV):
+        if not csv.exists():
+            continue
         for image_id in pd.read_csv(csv)["id_code"]:
             if not (RAW_IMAGE_DIR / f"{image_id}.png").exists():
                 missing.append(image_id)
@@ -438,6 +450,21 @@ def assert_split_images_present() -> Path:
             f"(first: {missing[:3]}). Download APTOS 2019 and run notebooks/cache_aptos_images.py."
         )
     return RAW_IMAGE_DIR
+
+
+def get_eval_loader(
+    split: str = "val",
+    batch_size: int = 8,
+    num_workers: int = 0,
+    preprocess_mode: str = "raw",
+) -> DataLoader:
+    """Ordered, unaugmented loader for the validation or the test split."""
+    csv = split_csv(split)
+    if not csv.exists():
+        raise FileNotFoundError(f"{split} split not found: {csv}. Run: python notebooks\\create_test_split.py")
+    ds = APTOSDataset(csv_path=csv, image_dir=RAW_IMAGE_DIR, transform=get_val_transforms(),
+                      preprocess_mode=preprocess_mode)
+    return DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=False)
 
 
 def get_dataloaders(

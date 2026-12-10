@@ -164,7 +164,7 @@ export function IntakePanel(props: IntakePanelProps) {
               <div className="text-[13px] font-medium text-[var(--text-primary)]">
                 Drop a fundus photo or click to browse
               </div>
-              <p className="text-xs text-[var(--text-muted)]">PNG, JPG, TIFF · colour retinal image</p>
+              <p className="text-xs text-[var(--text-muted)]">PNG, JPG, TIFF · color retinal image</p>
             </div>
           )}
         </div>
@@ -200,9 +200,9 @@ export function IntakePanel(props: IntakePanelProps) {
         )}
       </section>
 
-      {/* Step 3: analyse */}
+      {/* Step 3: analyze */}
       <section className="clinical-panel rounded-2xl p-4 space-y-3">
-        <SectionTitle step={3} title="Analyse" />
+        <SectionTitle step={3} title="Analyze" />
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -211,7 +211,7 @@ export function IntakePanel(props: IntakePanelProps) {
             className="flex-1 h-11 px-4 rounded-lg inline-flex items-center justify-center gap-2 text-[14px] font-semibold bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-[background-color,transform,opacity] duration-150 cursor-pointer"
           >
             {isAnalyzing ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
-            {isAnalyzing ? "Analysing…" : "Analyse image"}
+            {isAnalyzing ? "Analyzing…" : "Analyze image"}
           </button>
           <button
             type="button"

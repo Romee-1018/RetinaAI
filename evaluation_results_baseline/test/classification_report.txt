@@ -1,0 +1,23 @@
+Diabetic Retinopathy - Model Evaluation
+============================================================
+
+Overall Accuracy: 0.8182
+Quadratic Weighted Kappa: 0.8865
+Macro Precision: 0.7098
+Macro Recall: 0.6439
+Macro F1-score: 0.6641
+Weighted F1-score: 0.8123
+
+Classification Report
+------------------------------------------------------------
+                  precision    recall  f1-score   support
+
+           No DR     0.9711    0.9926    0.9818       271
+            Mild     0.5789    0.5893    0.5841        56
+        Moderate     0.6964    0.7800    0.7358       150
+          Severe     0.5200    0.4483    0.4815        29
+Proliferative DR     0.7826    0.4091    0.5373        44
+
+        accuracy                         0.8182       550
+       macro avg     0.7098    0.6439    0.6641       550
+    weighted avg     0.8174    0.8182    0.8123       550

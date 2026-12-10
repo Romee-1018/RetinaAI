@@ -30,7 +30,7 @@ export function ClinicalReportView({
             No screening report available
           </h1>
           <p className="text-[13px] text-[var(--text-secondary)]">
-            Analyse a fundus image on the Screening page first. The report fills in from that result.
+            Analyze a fundus image on the Screening page first. The report fills in from that result.
           </p>
         </div>
         <button

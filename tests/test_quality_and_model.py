@@ -44,7 +44,7 @@ def test_ut19_quality_rejects_natural_photograph():
     for name in ("china.jpg", "flower.jpg"):
         q = assess_fundus_quality(load_sample_image(name))
         assert q.status == "invalid" and not q.is_valid, name
-        assert "Not recognised as a retinal fundus" in q.message
+        assert "Not recognized as a retinal fundus" in q.message
 
 
 def test_ut20_quality_rejects_warm_non_circular_subject():

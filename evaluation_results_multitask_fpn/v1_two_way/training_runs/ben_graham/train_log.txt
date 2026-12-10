@@ -1,0 +1,23 @@
+======================================================================
+DIABETIC RETINOPATHY MULTI-TASK FPN SWIN TRANSFORMER V2 TRAINING
+Device: cuda | Epochs: 10 | Batch Size: 16
+Config: {'epochs': 10, 'batch_size': 16, 'backbone_lr': 1e-05, 'head_lr': 0.0001, 'weight_decay': 0.01, 'transfer_checkpoint': 'C:\\ml-runs\\Roman-FYP\\models\\best_model_20epoch_resumed.pth', 'save_path': 'C:\\ml-runs\\Roman-FYP\\runs\\results\\ben_graham\\best_model_multitask_fpn.pth', 'seed': 42, 'history_path': 'C:\\ml-runs\\Roman-FYP\\runs\\results\\ben_graham\\training_history.json', 'no_warm_start': False, 'beta_ordinal': 0.5, 'lambda_triage': 0.4, 'preprocess': 'ben_graham', 'amp': True, 'workers': 4, 'max_train_batches': 0}
+======================================================================
+[SwinV2_FPN_MultiTask] Transferring weights from best_model_20epoch_resumed.pth...
+[SwinV2_FPN_MultiTask] Transferred 225 of 225 backbone tensors (0 left at their initial values).
+Images: C:\ml-runs\Roman-FYP\data\raw\aptos
+Loaded 3112 training and 550 validation samples.
+Epoch [01/10] (65.5s) | Train Loss: 0.3671 | Val Loss: 0.5977 | Severity QWK: 0.9037 | Acc: 80.91% | Triage Sens: 94.6% | Spec: 91.4%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\ben_graham\best_model_multitask_fpn.pth (QWK: 0.9037)
+Epoch [02/10] (34.7s) | Train Loss: 0.1720 | Val Loss: 0.8248 | Severity QWK: 0.9022 | Acc: 82.18% | Triage Sens: 93.3% | Spec: 92.7%
+Epoch [03/10] (35.5s) | Train Loss: 0.1278 | Val Loss: 1.1391 | Severity QWK: 0.9001 | Acc: 82.91% | Triage Sens: 95.1% | Spec: 92.7%
+Epoch [04/10] (36.0s) | Train Loss: 0.1156 | Val Loss: 1.1859 | Severity QWK: 0.8950 | Acc: 82.00% | Triage Sens: 91.0% | Spec: 94.5%
+Epoch [05/10] (36.5s) | Train Loss: 0.1030 | Val Loss: 1.2854 | Severity QWK: 0.8942 | Acc: 82.36% | Triage Sens: 90.1% | Spec: 93.9%
+Epoch [06/10] (36.3s) | Train Loss: 0.0799 | Val Loss: 1.3114 | Severity QWK: 0.9092 | Acc: 82.73% | Triage Sens: 93.7% | Spec: 92.0%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\ben_graham\best_model_multitask_fpn.pth (QWK: 0.9092)
+Epoch [07/10] (35.5s) | Train Loss: 0.0714 | Val Loss: 1.4084 | Severity QWK: 0.9083 | Acc: 83.45% | Triage Sens: 94.6% | Spec: 91.7%
+Epoch [08/10] (36.0s) | Train Loss: 0.0575 | Val Loss: 1.4383 | Severity QWK: 0.9079 | Acc: 83.64% | Triage Sens: 93.7% | Spec: 93.0%
+Epoch [09/10] (35.5s) | Train Loss: 0.0850 | Val Loss: 1.4655 | Severity QWK: 0.9039 | Acc: 82.91% | Triage Sens: 94.2% | Spec: 92.0%
+Epoch [10/10] (33.9s) | Train Loss: 0.0540 | Val Loss: 1.4851 | Severity QWK: 0.9033 | Acc: 82.91% | Triage Sens: 93.7% | Spec: 91.4%
+
+Training completed successfully.

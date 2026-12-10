@@ -107,7 +107,7 @@ export function ScreeningView(props: ScreeningViewProps) {
             Diabetic retinopathy screening
           </h1>
           <p className="text-[13px] text-[var(--text-secondary)]">
-            Grade a colour fundus photograph on the 5-stage ICDR scale and decide whether the patient needs referral.
+            Grade a color fundus photograph on the 5-stage ICDR scale and decide whether the patient needs referral.
           </p>
         </div>
         <Stepper current={step} />
@@ -127,7 +127,7 @@ export function ScreeningView(props: ScreeningViewProps) {
             <div className="clinical-panel rounded-2xl p-4 flex items-start gap-3" style={{ borderColor: "var(--negative)" }}>
               <ShieldAlert size={18} className="shrink-0 mt-0.5" style={{ color: "var(--negative)" }} />
               <div>
-                <h3 className="text-[13px] font-semibold">The image could not be analysed</h3>
+                <h3 className="text-[13px] font-semibold">The image could not be analyzed</h3>
                 <p className="text-xs text-[var(--text-secondary)]">{error}</p>
               </div>
             </div>
@@ -136,7 +136,7 @@ export function ScreeningView(props: ScreeningViewProps) {
           {isAnalyzing && (
             <div className="clinical-panel rounded-2xl p-14 flex flex-col items-center text-center gap-3">
               <Loader2 size={24} className="animate-spin text-[var(--accent)]" />
-              <h3 className="text-base font-semibold">Analysing fundus image</h3>
+              <h3 className="text-base font-semibold">Analyzing fundus image</h3>
               <p className="text-xs text-[var(--text-secondary)] max-w-sm">
                 Checking image quality, cropping the retina, grading severity and building the heat-maps. This
                 usually takes under two seconds.
@@ -153,11 +153,11 @@ export function ScreeningView(props: ScreeningViewProps) {
                   </div>
                   <div className="space-y-2">
                     <h2 className="text-lg font-semibold">
-                      {activeSource ? "Image loaded. Ready to analyse." : "Start a new screening"}
+                      {activeSource ? "Image loaded. Ready to analyze." : "Start a new screening"}
                     </h2>
                     <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed max-w-lg">
                       {activeSource
-                        ? "Check the eye selection on the left, then press Analyse image. The result will show the referral decision, the ICDR grade and a heat-map of the regions the model relied on."
+                        ? "Check the eye selection on the left, then press Analyze image. The result will show the referral decision, the ICDR grade and a heat-map of the regions the model relied on."
                         : "Enter a patient ID, choose which eye was photographed and upload a fundus photograph, or pick one of the demo cases."}
                     </p>
                   </div>
@@ -179,7 +179,7 @@ export function ScreeningView(props: ScreeningViewProps) {
                       onClick={props.onAnalyze}
                       className="h-10 px-5 rounded-lg inline-flex items-center gap-2 text-[13px] font-semibold bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] cursor-pointer"
                     >
-                      Analyse image <ArrowRight size={16} />
+                      Analyze image <ArrowRight size={16} />
                     </button>
                   )}
                 </div>

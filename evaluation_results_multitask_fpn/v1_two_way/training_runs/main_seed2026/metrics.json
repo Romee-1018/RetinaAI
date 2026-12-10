@@ -1,0 +1,96 @@
+{
+  "weights": "C:\\ml-runs\\Roman-FYP\\runs\\results\\main_seed2026\\best_model_multitask_fpn.pth",
+  "preprocess": "raw",
+  "n": 550,
+  "severity_accuracy": 0.850909090909091,
+  "severity_qwk": 0.922977786347077,
+  "severity_macro_f1": 0.6881900168129886,
+  "per_class": {
+    "No DR": {
+      "precision": 0.9851851851851852,
+      "recall": 0.981549815498155,
+      "f1": 0.9833641404805915,
+      "support": 271
+    },
+    "Mild": {
+      "precision": 0.6923076923076923,
+      "recall": 0.48214285714285715,
+      "f1": 0.5684210526315789,
+      "support": 56
+    },
+    "Moderate": {
+      "precision": 0.7340425531914894,
+      "recall": 0.92,
+      "f1": 0.8165680473372781,
+      "support": 150
+    },
+    "Severe": {
+      "precision": 0.6666666666666666,
+      "recall": 0.27586206896551724,
+      "f1": 0.3902439024390244,
+      "support": 29
+    },
+    "Proliferative DR": {
+      "precision": 0.7073170731707317,
+      "recall": 0.6590909090909091,
+      "f1": 0.6823529411764706,
+      "support": 44
+    }
+  },
+  "triage_accuracy": 0.9363636363636364,
+  "triage_sensitivity": 0.9641255605381166,
+  "triage_specificity": 0.9174311926605505,
+  "triage_counts": {
+    "tp": 215,
+    "fn": 8,
+    "tn": 300,
+    "fp": 27
+  },
+  "severity_confusion_matrix": [
+    [
+      266,
+      4,
+      1,
+      0,
+      0
+    ],
+    [
+      4,
+      27,
+      25,
+      0,
+      0
+    ],
+    [
+      0,
+      7,
+      138,
+      2,
+      3
+    ],
+    [
+      0,
+      0,
+      12,
+      8,
+      9
+    ],
+    [
+      0,
+      1,
+      12,
+      2,
+      29
+    ]
+  ],
+  "triage_confusion_matrix": [
+    [
+      300,
+      27
+    ],
+    [
+      8,
+      215
+    ]
+  ]
+}

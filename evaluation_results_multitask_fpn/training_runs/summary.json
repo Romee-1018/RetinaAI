@@ -1,57 +1,56 @@
 [
   {
     "run": "main_seed42",
-    "minutes": null,
-    "previous_session": true,
+    "minutes": 5.1,
     "severity_accuracy": 0.84,
-    "severity_qwk": 0.9183528857553991,
-    "severity_macro_f1": 0.6745374366915877,
-    "triage_sensitivity": 0.968609865470852,
-    "triage_specificity": 0.9174311926605505
+    "severity_qwk": 0.9134007205557271,
+    "severity_macro_f1": 0.6890295142945637,
+    "triage_sensitivity": 0.9282511210762332,
+    "triage_specificity": 0.9510703363914373
   },
   {
     "run": "main_seed7",
-    "minutes": 9.4,
-    "severity_accuracy": 0.8490909090909091,
-    "severity_qwk": 0.9265220503638005,
-    "severity_macro_f1": 0.693770460127984,
-    "triage_sensitivity": 0.9641255605381166,
-    "triage_specificity": 0.9235474006116208
-  },
-  {
-    "run": "no_warm_start",
-    "minutes": 9.6,
-    "severity_accuracy": 0.8181818181818182,
-    "severity_qwk": 0.895432423895527,
-    "severity_macro_f1": 0.6631342306674822,
-    "triage_sensitivity": 0.9372197309417041,
-    "triage_specificity": 0.9357798165137615
-  },
-  {
-    "run": "no_ordinal",
-    "minutes": 8.7,
-    "severity_accuracy": 0.8527272727272728,
-    "severity_qwk": 0.918125753172184,
-    "severity_macro_f1": 0.6990377135512172,
-    "triage_sensitivity": 0.9596412556053812,
-    "triage_specificity": 0.9143730886850153
+    "minutes": 5.0,
+    "severity_accuracy": 0.8454545454545455,
+    "severity_qwk": 0.9157337002291069,
+    "severity_macro_f1": 0.7001162451676902,
+    "triage_sensitivity": 0.9775784753363229,
+    "triage_specificity": 0.926605504587156
   },
   {
     "run": "main_seed2026",
-    "minutes": 6.1,
-    "severity_accuracy": 0.850909090909091,
-    "severity_qwk": 0.922977786347077,
-    "severity_macro_f1": 0.6881900168129886,
-    "triage_sensitivity": 0.9641255605381166,
-    "triage_specificity": 0.9174311926605505
+    "minutes": 5.0,
+    "severity_accuracy": 0.8454545454545455,
+    "severity_qwk": 0.9117660795912607,
+    "severity_macro_f1": 0.694695807900987,
+    "triage_sensitivity": 0.9551569506726457,
+    "triage_specificity": 0.9418960244648318
+  },
+  {
+    "run": "no_warm_start",
+    "minutes": 5.0,
+    "severity_accuracy": 0.8309090909090909,
+    "severity_qwk": 0.9010121232343454,
+    "severity_macro_f1": 0.680488745126848,
+    "triage_sensitivity": 0.9417040358744395,
+    "triage_specificity": 0.9418960244648318
+  },
+  {
+    "run": "no_ordinal",
+    "minutes": 5.0,
+    "severity_accuracy": 0.8454545454545455,
+    "severity_qwk": 0.9125714067250597,
+    "severity_macro_f1": 0.7144786156905608,
+    "triage_sensitivity": 0.9506726457399103,
+    "triage_specificity": 0.9418960244648318
   },
   {
     "run": "ben_graham",
-    "minutes": 6.9,
-    "severity_accuracy": 0.8272727272727273,
-    "severity_qwk": 0.9092127772386679,
-    "severity_macro_f1": 0.6591526445093404,
-    "triage_sensitivity": 0.9372197309417041,
-    "triage_specificity": 0.9204892966360856
+    "minutes": 5.4,
+    "severity_accuracy": 0.8236363636363636,
+    "severity_qwk": 0.9082639361912505,
+    "severity_macro_f1": 0.680373053930943,
+    "triage_sensitivity": 0.9282511210762332,
+    "triage_specificity": 0.944954128440367
   }
 ]

@@ -446,7 +446,7 @@ def assess_fundus_quality(image_rgb: np.ndarray) -> QualityAssessment:
             red_green_ratio=round(rg_ratio, 2),
             dark_margin_pct=round(dark_margin_pct, 1),
             message=(
-                "Not recognised as a retinal fundus photograph: no circular retinal disc on a dark camera "
+                "Not recognized as a retinal fundus photograph: no circular retinal disc on a dark camera "
                 "background was found. Upload a colour fundus image (not a photo, screenshot or document); "
                 "no screening result is produced for this file."
             ),
@@ -721,10 +721,10 @@ def get_benchmarks_payload() -> Dict[str, Any]:
         "paradigm": "Hierarchical Shifted-Window Self-Attention",
         "fpn": False,
         "multitask": False,
-        "accuracy": round(baseline_meta.get("severity_accuracy", 0.8418) * 100, 2),
-        "qwk": round(baseline_meta.get("quadratic_weighted_kappa", 0.9112), 4),
-        "macro_f1": round(baseline_meta.get("macro_f1", 0.6777), 4),
-        "severe_recall": round(baseline_meta.get("severe_recall", 0.2759) * 100, 2),
+        "accuracy": round(baseline_meta.get("severity_accuracy", 0.8182) * 100, 2),
+        "qwk": round(baseline_meta.get("quadratic_weighted_kappa", 0.8865), 4),
+        "macro_f1": round(baseline_meta.get("macro_f1", 0.6641), 4),
+        "severe_recall": round(baseline_meta.get("severe_recall", 0.4483) * 100, 2),
     }
 
     swin_proposed_row = {
@@ -740,13 +740,13 @@ def get_benchmarks_payload() -> Dict[str, Any]:
     }
 
     figures = []
-    dual_cm = PROJECT_ROOT / "evaluation_results_multitask_fpn" / "dual_confusion_matrices.png"
-    base_cm = PROJECT_ROOT / "evaluation_results_20epoch_resumed" / "confusion_matrix.png"
-    if dual_cm.exists() and "severity_accuracy" in proposed_meta:  # written by src/evaluate_multitask.py on the 550-image split
+    dual_cm = PROJECT_ROOT / "evaluation_results_multitask_fpn" / "test" / "dual_confusion_matrices.png"
+    base_cm = PROJECT_ROOT / "evaluation_results_baseline" / "test" / "confusion_matrix.png"
+    if dual_cm.exists() and "severity_accuracy" in proposed_meta:  # written by src/evaluate_multitask.py --split test
         figures.append(
             {
                 "id": "dual_confusion_matrices",
-                "title": "Multi-Task FPN Dual Confusion Matrices (Severity + Triage)",
+                "title": "Multi-Task FPN Dual Confusion Matrices on the Test Split (Severity + Triage)",
                 "url": "/api/benchmarks/figure/dual_confusion_matrices",
             }
         )
@@ -754,7 +754,7 @@ def get_benchmarks_payload() -> Dict[str, Any]:
         figures.append(
             {
                 "id": "baseline_confusion_matrix",
-                "title": "Single-Head Baseline Swin V2 Confusion Matrix",
+                "title": "Single-Head Baseline Swin V2 Confusion Matrix on the Test Split",
                 "url": "/api/benchmarks/figure/baseline_confusion_matrix",
             }
         )

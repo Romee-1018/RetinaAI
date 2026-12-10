@@ -86,7 +86,7 @@ def test_it16_analyze_rejects_non_fundus_photo(client):
     Image.fromarray(load_sample_image("china.jpg")).save(buf, format="JPEG")
     r = client.post("/api/analyze", files={"file": ("photo.jpg", buf.getvalue(), "image/jpeg")})
     assert r.status_code == 422
-    assert "Not recognised as a retinal fundus" in r.text
+    assert "Not recognized as a retinal fundus" in r.text
 
 
 def test_it09_analyze_rejects_non_image_file(client):

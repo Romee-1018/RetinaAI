@@ -7,13 +7,13 @@
   "team": {
     "student_1": {
       "name": "Roman Uddin",
-      "registration_no": "AUIC-7994",
+      "registration_no": "AUIC-SG23-BSCS-7994",
       "email": "romee.emp@gmail.com",
       "role": "Model Architecture, Multi-Scale FPN Integration, Composite Ordinal Loss & GPU Training Optimization"
     },
     "student_2": {
       "name": "Urooj Mueed",
-      "registration_no": "AUIC-7927",
+      "registration_no": "AUIC-SG23-BSCS-7927",
       "email": "uroojmueed3@gmail.com",
       "role": "Ben Graham Preprocessing, Dual-Head Grad-CAM, Lesion Quantification & Clinical Workstation"
     },
@@ -26,39 +26,43 @@
     "hardware": "NVIDIA GeForce RTX 4060 Laptop GPU (8 GB), PyTorch 2.7.1 + CUDA 12.8",
     "dataset": "APTOS 2019 Blindness Detection, ICDR labels, border-cropped and cached at 512 px (data/raw/aptos)",
     "dataset_samples": 3662,
-    "train_samples": 3112,
+    "train_samples": 2562,
     "val_samples": 550,
-    "split_files": "data/processed/splits/train.csv, val.csv",
+    "split_files": "data/processed/splits/train.csv, val.csv, test.csv (notebooks/create_test_split.py)",
     "epochs_trained": 10,
-    "best_epoch": 3,
+    "best_epoch": 8,
     "batch_size": 16,
     "precision": "Mixed precision (AMP FP16)",
     "optimizer": "AdamW (backbone 1e-5, FPN and heads 1e-4, weight decay 0.01)",
     "scheduler": "CosineAnnealingLR over the training epochs",
     "loss": "Focal loss on both heads + ordinal penalty (beta 0.5), triage weight 0.4",
-    "warm_start": "All 225 backbone tensors from models/best_model_20epoch_resumed.pth",
+    "warm_start": "All 225 backbone tensors from the baseline retrained on the three-way split (models/best_model_20epoch_resumed.pth)",
     "seed": 7,
-    "trained_on": "2026-12-03"
+    "trained_on": "2026-12-10",
+    "test_samples": 550,
+    "split_note": "Validation images choose the best epoch; test images are used only for the final results."
   },
   "trained_models": {
     "baseline_model": {
       "name": "Swin Transformer V2 (Single-Head)",
       "weights_file": "models/best_model_20epoch_resumed.pth",
-      "size_mb": 315.77,
-      "severity_accuracy": 0.8418,
-      "quadratic_weighted_kappa": 0.9112,
-      "severe_recall": 0.2759,
-      "triage_sensitivity": 0.9462,
-      "triage_specificity": 0.9266,
-      "triage_note": "Derived from the five-stage predictions (grade >= 2 = referable) on the 550-image validation split.",
-      "macro_f1": 0.6777,
-      "cached_512px_recheck": {
-        "severity_accuracy": 0.8473,
-        "quadratic_weighted_kappa": 0.9122,
-        "macro_f1": 0.6837,
-        "triage_sensitivity": 0.9596,
-        "triage_specificity": 0.9266,
-        "note": "Same checkpoint re-evaluated on the 512 px cached images used to train the multi-task model."
+      "size_mb": 315.78,
+      "severity_accuracy": 0.8182,
+      "quadratic_weighted_kappa": 0.8865,
+      "severe_recall": 0.4483,
+      "triage_sensitivity": 0.8879,
+      "triage_specificity": 0.945,
+      "triage_note": "Derived from the five-stage predictions (grade >= 2 = referable).",
+      "macro_f1": 0.6641,
+      "results_split": "test (550 images never used for training or epoch selection)",
+      "best_epoch": 13,
+      "validation": {
+        "severity_accuracy": 0.8509,
+        "quadratic_weighted_kappa": 0.9062,
+        "macro_f1": 0.7019,
+        "severe_recall": 0.3103,
+        "triage_sensitivity": 0.9462,
+        "triage_specificity": 0.945
       }
     },
     "proposed_multitask_fpn_model": {
@@ -66,69 +70,109 @@
       "weights_file": "models/best_model_multitask_fpn.pth",
       "size_mb": 118.45,
       "total_parameters": 31019835,
-      "validation_status": "Validated on the 550-image ICDR validation split (retrained 2026-12-03 after the label-order and warm-start fixes).",
-      "severity_accuracy": 0.8491,
-      "quadratic_weighted_kappa": 0.9265,
-      "macro_f1": 0.6938,
-      "severe_recall": 0.2759,
-      "triage_accuracy": 0.94,
-      "triage_sensitivity": 0.9641,
-      "triage_specificity": 0.9235,
+      "validation_status": "Final results on the 550-image test split, which was never used for training or for choosing the epoch. Seed 7 was chosen because it had the highest validation kappa of three seeds (retrained 2026-12-10).",
+      "severity_accuracy": 0.8418,
+      "quadratic_weighted_kappa": 0.9072,
+      "macro_f1": 0.7045,
+      "severe_recall": 0.5172,
+      "triage_accuracy": 0.9345,
+      "triage_sensitivity": 0.9193,
+      "triage_specificity": 0.945,
       "triage_note": "Native triage head (referable = ICDR grade 2 or higher).",
       "seed_mean_sd_3_runs": {
         "severity_accuracy": [
-          0.8467,
-          0.0058
+          0.8303,
+          0.011
         ],
         "severity_qwk": [
-          0.9226,
-          0.0041
+          0.8993,
+          0.0091
         ],
         "severity_macro_f1": [
-          0.6855,
-          0.0099
+          0.6875,
+          0.0148
         ],
         "triage_sensitivity": [
-          0.9656,
-          0.0026
+          0.8984,
+          0.0288
         ],
         "triage_specificity": [
-          0.9195,
-          0.0035
+          0.949,
+          0.0047
+        ],
+        "severe_recall": [
+          0.4828,
+          0.0345
         ]
       },
-      "previous_checkpoint": "The first checkpoint (alphabetical labels, failed warm start) is invalid and is not distributed."
+      "previous_checkpoint": "The first checkpoint (alphabetical labels, failed warm start) is invalid and is not distributed. The two-way-split checkpoints of 2026-12-03 are archived in models/v1_two_way.",
+      "validation": {
+        "severity_accuracy": 0.8455,
+        "quadratic_weighted_kappa": 0.9157,
+        "macro_f1": 0.7001,
+        "severe_recall": 0.3448,
+        "triage_accuracy": 0.9473,
+        "triage_sensitivity": 0.9776,
+        "triage_specificity": 0.9266
+      },
+      "results_split": "test",
+      "seed_mean_sd_3_runs_validation": {
+        "severity_accuracy": [
+          0.8436,
+          0.0031
+        ],
+        "severity_qwk": [
+          0.9136,
+          0.002
+        ],
+        "severity_macro_f1": [
+          0.6946,
+          0.0055
+        ],
+        "triage_sensitivity": [
+          0.9537,
+          0.0247
+        ],
+        "triage_specificity": [
+          0.9399,
+          0.0124
+        ],
+        "severe_recall": [
+          0.2989,
+          0.0398
+        ]
+      }
     }
   },
   "ablation_highlights": {
-    "warm_start": "Without the warm start from the baseline backbone: QWK 0.8954, accuracy 81.82%, referral sensitivity 93.72%, against QWK 0.9226 ± 0.0041 across three seeds.",
-    "ordinal_penalty": "Without the ordinal penalty (β = 0): QWK 0.9181, accuracy 85.27%, referral sensitivity 95.96%. Slightly higher accuracy, lower QWK.",
-    "ben_Graham_preprocessing": "Training and testing on Ben Graham–enhanced images: QWK 0.9092, accuracy 82.73%, referral sensitivity 93.72%. Raw images remain the default."
+    "warm_start": "Without the warm start (test split): QWK 0.8959, accuracy 82.91%, referral sensitivity 92.38%, against QWK 0.8993 ± 0.0091 across three seeds.",
+    "ordinal_penalty": "Without the ordinal penalty (β = 0, test split): QWK 0.9042, accuracy 82.73%, referral sensitivity 90.13%.",
+    "ben_Graham_preprocessing": "Ben Graham–enhanced images (test split): QWK 0.8936, accuracy 82.00%, referral sensitivity 90.58%. Raw images remain the default."
   },
   "ablation_metrics": {
     "no_warm_start": {
       "label": "Without warm start",
-      "severity_accuracy": 0.8182,
-      "severity_qwk": 0.8954,
-      "severity_macro_f1": 0.6631,
-      "triage_sensitivity": 0.9372,
-      "triage_specificity": 0.9358
+      "severity_accuracy": 0.8291,
+      "severity_qwk": 0.8959,
+      "severity_macro_f1": 0.6909,
+      "triage_sensitivity": 0.9238,
+      "triage_specificity": 0.9541
     },
     "no_ordinal": {
       "label": "Without ordinal penalty",
-      "severity_accuracy": 0.8527,
-      "severity_qwk": 0.9181,
-      "severity_macro_f1": 0.699,
-      "triage_sensitivity": 0.9596,
-      "triage_specificity": 0.9144
+      "severity_accuracy": 0.8273,
+      "severity_qwk": 0.9042,
+      "severity_macro_f1": 0.6876,
+      "triage_sensitivity": 0.9013,
+      "triage_specificity": 0.9511
     },
     "ben_graham": {
       "label": "Ben Graham preprocessing",
-      "severity_accuracy": 0.8273,
-      "severity_qwk": 0.9092,
-      "severity_macro_f1": 0.6592,
-      "triage_sensitivity": 0.9372,
-      "triage_specificity": 0.9205
+      "severity_accuracy": 0.82,
+      "severity_qwk": 0.8936,
+      "severity_macro_f1": 0.67,
+      "triage_sensitivity": 0.9058,
+      "triage_specificity": 0.9572
     }
   }
 }

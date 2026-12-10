@@ -1,0 +1,24 @@
+======================================================================
+DIABETIC RETINOPATHY MULTI-TASK FPN SWIN TRANSFORMER V2 TRAINING
+Device: cuda | Epochs: 10 | Batch Size: 16
+Config: {'epochs': 10, 'batch_size': 16, 'backbone_lr': 1e-05, 'head_lr': 0.0001, 'weight_decay': 0.01, 'transfer_checkpoint': 'C:\\ml-runs\\Roman-FYP\\models\\best_model_20epoch_resumed.pth', 'save_path': 'C:\\ml-runs\\Roman-FYP\\runs\\results\\main_seed7\\best_model_multitask_fpn.pth', 'seed': 7, 'history_path': 'C:\\ml-runs\\Roman-FYP\\runs\\results\\main_seed7\\training_history.json', 'no_warm_start': False, 'beta_ordinal': 0.5, 'lambda_triage': 0.4, 'preprocess': 'raw', 'amp': True, 'workers': 4, 'max_train_batches': 0}
+======================================================================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[SwinV2_FPN_MultiTask] Transferring weights from best_model_20epoch_resumed.pth...
+[SwinV2_FPN_MultiTask] Transferred 225 of 225 backbone tensors (0 left at their initial values).
+Images: C:\ml-runs\Roman-FYP\data\raw\aptos
+Loaded 3112 training and 550 validation samples.
+Epoch [01/10] (110.8s) | Train Loss: 0.2080 | Val Loss: 0.8176 | Severity QWK: 0.9202 | Acc: 82.55% | Triage Sens: 97.3% | Spec: 89.9%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\main_seed7\best_model_multitask_fpn.pth (QWK: 0.9202)
+Epoch [02/10] (45.4s) | Train Loss: 0.0922 | Val Loss: 1.1876 | Severity QWK: 0.9054 | Acc: 83.45% | Triage Sens: 93.7% | Spec: 95.1%
+Epoch [03/10] (45.6s) | Train Loss: 0.0799 | Val Loss: 1.3865 | Severity QWK: 0.9265 | Acc: 84.91% | Triage Sens: 96.4% | Spec: 92.4%
+  --> Saved new best checkpoint to C:\ml-runs\Roman-FYP\runs\results\main_seed7\best_model_multitask_fpn.pth (QWK: 0.9265)
+Epoch [04/10] (45.7s) | Train Loss: 0.0775 | Val Loss: 1.4007 | Severity QWK: 0.9039 | Acc: 83.27% | Triage Sens: 91.0% | Spec: 95.4%
+Epoch [05/10] (46.3s) | Train Loss: 0.0501 | Val Loss: 1.5412 | Severity QWK: 0.9123 | Acc: 83.64% | Triage Sens: 96.4% | Spec: 91.4%
+Epoch [06/10] (46.0s) | Train Loss: 0.0691 | Val Loss: 1.6606 | Severity QWK: 0.9136 | Acc: 84.55% | Triage Sens: 95.1% | Spec: 93.6%
+Epoch [07/10] (45.5s) | Train Loss: 0.0777 | Val Loss: 1.5305 | Severity QWK: 0.9163 | Acc: 83.45% | Triage Sens: 95.5% | Spec: 92.7%
+Epoch [08/10] (46.0s) | Train Loss: 0.0427 | Val Loss: 1.6608 | Severity QWK: 0.9116 | Acc: 84.18% | Triage Sens: 94.6% | Spec: 92.4%
+Epoch [09/10] (45.9s) | Train Loss: 0.0365 | Val Loss: 1.6646 | Severity QWK: 0.9154 | Acc: 84.91% | Triage Sens: 94.2% | Spec: 93.6%
+Epoch [10/10] (45.9s) | Train Loss: 0.0592 | Val Loss: 1.6489 | Severity QWK: 0.9115 | Acc: 84.18% | Triage Sens: 95.5% | Spec: 93.6%
+
+Training completed successfully.

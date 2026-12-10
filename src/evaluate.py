@@ -22,10 +22,10 @@ if str(PROJECT_ROOT / 'src') not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / 'src'))
 
 try:
-    from src.dataset import get_dataloaders
+    from src.dataset import get_dataloaders, get_eval_loader
     from src.model import build_model
 except (ImportError, ModuleNotFoundError):
-    from dataset import get_dataloaders
+    from dataset import get_dataloaders, get_eval_loader
     from model import build_model
 
 
@@ -366,7 +366,7 @@ def save_results(y_true, y_pred, metrics):
 
     predictions_path = (
         OUTPUT_DIR
-        / "val_predictions.csv"
+        / f"{SPLIT}_predictions.csv"
     )
 
     predictions_df.to_csv(
@@ -403,7 +403,7 @@ def save_results(y_true, y_pred, metrics):
     plt.imshow(cm)
 
     plt.title(
-        "Confusion Matrix - APTOS Validation Set"
+        f"Confusion Matrix - APTOS {SPLIT.capitalize()} Set"
     )
 
     plt.xlabel("Predicted Label")
@@ -480,7 +480,39 @@ def save_results(y_true, y_pred, metrics):
 # MAIN
 # ============================================================
 
+SPLIT = "val"
+
+
+def write_summary(y_true, y_pred):
+    """Compact metrics (with the referral decision derived from the grade) in summary.json."""
+    import json
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1, 2, 3, 4])
+    ref_t, ref_p = np.asarray(y_true) >= 2, np.asarray(y_pred) >= 2
+    tp, pos = int((ref_t & ref_p).sum()), int(ref_t.sum())
+    tn, neg = int((~ref_t & ~ref_p).sum()), int((~ref_t).sum())
+    _, _, f1m, _ = precision_recall_fscore_support(y_true, y_pred, average="macro", zero_division=0)
+    summary = {"split": SPLIT, "weights": str(CHECKPOINT_PATH), "n_images": int(len(y_true)),
+               "accuracy": float(accuracy_score(y_true, y_pred)),
+               "qwk": float(cohen_kappa_score(y_true, y_pred, weights="quadratic")),
+               "macro_f1": float(f1m), "sens": tp / pos, "spec": tn / neg,
+               "tp": tp, "pos": pos, "tn": tn, "neg": neg, "cm": cm.tolist()}
+    (OUTPUT_DIR / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+
+
 def main():
+    import argparse
+    global CHECKPOINT_PATH, OUTPUT_DIR, SPLIT
+    parser = argparse.ArgumentParser(description="Evaluate the single-head baseline")
+    parser.add_argument("--weights", type=str, default=None, help="Checkpoint (default models/best_model_20epoch_resumed.pth)")
+    parser.add_argument("--outdir", type=str, default=None, help="Output folder")
+    parser.add_argument("--split", type=str, default="val", choices=["val", "test"],
+                        help="val (model selection) or test (final results)")
+    args = parser.parse_args()
+    if args.weights:
+        CHECKPOINT_PATH = Path(args.weights)
+    if args.outdir:
+        OUTPUT_DIR = Path(args.outdir)
+    SPLIT = args.split
 
     print("=" * 65)
     print("Phase 6 - Model Evaluation")
@@ -491,10 +523,10 @@ def main():
 
     print("\nLoading validation dataset...")
 
-    _, val_loader = get_dataloaders(
+    val_loader = get_eval_loader(
+        SPLIT,
         batch_size=BATCH_SIZE,
         num_workers=NUM_WORKERS,
-        use_weighted_sampler=False,
     )
 
     print(
@@ -531,6 +563,7 @@ def main():
         y_pred,
         metrics,
     )
+    write_summary(y_true, y_pred)
 
     print("\n" + "=" * 65)
     print("PHASE 6 COMPLETED SUCCESSFULLY")

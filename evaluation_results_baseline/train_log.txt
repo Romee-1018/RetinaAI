@@ -1,0 +1,64 @@
+======================================================================
+Controlled 20-Epoch Swin Transformer V2 Training Experiment
+======================================================================
+Device          : cuda
+Batch size      : 8
+Epochs          : 20
+Learning rate   : 3e-05
+Weight decay    : 0.01
+Early stop      : 6
+Checkpoint      : C:\ml-runs\Roman-FYP\runs_v2\baseline\best_model_baseline.pth
+======================================================================
+
+Loading data...
+Train batches: 321 | Val batches: 69
+
+Building model...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Model: swinv2_cr_tiny_ns_224.sw_in1k
+Pretrained: True
+Classes: 5
+Input size: 224x224
+
+Starting training...
+
+Epoch [01/20] Train Loss: 0.9353 Train Acc: 0.6003 | Val Loss: 0.8767 Val Acc: 0.6782 | LR: 2.98e-05 | Time: 85.3s
+  -> New best model saved (val_acc=0.6782)
+Epoch [02/20] Train Loss: 0.6844 Train Acc: 0.7291 | Val Loss: 0.5133 Val Acc: 0.8036 | LR: 2.93e-05 | Time: 564.9s
+  -> New best model saved (val_acc=0.8036)
+Epoch [03/20] Train Loss: 0.5457 Train Acc: 0.7939 | Val Loss: 0.5797 Val Acc: 0.7855 | LR: 2.84e-05 | Time: 47.7s
+Epoch [04/20] Train Loss: 0.4353 Train Acc: 0.8536 | Val Loss: 0.6973 Val Acc: 0.8255 | LR: 2.71e-05 | Time: 47.1s
+  -> New best model saved (val_acc=0.8255)
+Epoch [05/20] Train Loss: 0.3500 Train Acc: 0.8786 | Val Loss: 0.9182 Val Acc: 0.7709 | LR: 2.56e-05 | Time: 43.7s
+Epoch [06/20] Train Loss: 0.3170 Train Acc: 0.9032 | Val Loss: 1.0252 Val Acc: 0.7873 | LR: 2.38e-05 | Time: 43.3s
+Epoch [07/20] Train Loss: 0.3086 Train Acc: 0.9173 | Val Loss: 0.9343 Val Acc: 0.8309 | LR: 2.18e-05 | Time: 44.7s
+  -> New best model saved (val_acc=0.8309)
+Epoch [08/20] Train Loss: 0.2271 Train Acc: 0.9379 | Val Loss: 1.2995 Val Acc: 0.7945 | LR: 1.96e-05 | Time: 44.1s
+Epoch [09/20] Train Loss: 0.2119 Train Acc: 0.9489 | Val Loss: 1.3745 Val Acc: 0.8236 | LR: 1.73e-05 | Time: 44.0s
+Epoch [10/20] Train Loss: 0.1721 Train Acc: 0.9614 | Val Loss: 1.3908 Val Acc: 0.8273 | LR: 1.50e-05 | Time: 41.6s
+Epoch [11/20] Train Loss: 0.1441 Train Acc: 0.9668 | Val Loss: 1.9185 Val Acc: 0.8273 | LR: 1.27e-05 | Time: 41.3s
+Epoch [12/20] Train Loss: 0.1244 Train Acc: 0.9770 | Val Loss: 1.8473 Val Acc: 0.8455 | LR: 1.04e-05 | Time: 41.0s
+  -> New best model saved (val_acc=0.8455)
+Epoch [13/20] Train Loss: 0.0837 Train Acc: 0.9805 | Val Loss: 1.7792 Val Acc: 0.8509 | LR: 8.19e-06 | Time: 40.7s
+  -> New best model saved (val_acc=0.8509)
+Epoch [14/20] Train Loss: 0.0935 Train Acc: 0.9801 | Val Loss: 1.6910 Val Acc: 0.8291 | LR: 6.18e-06 | Time: 41.0s
+Epoch [15/20] Train Loss: 0.0616 Train Acc: 0.9852 | Val Loss: 1.8295 Val Acc: 0.8364 | LR: 4.39e-06 | Time: 40.6s
+Epoch [16/20] Train Loss: 0.0611 Train Acc: 0.9863 | Val Loss: 1.7642 Val Acc: 0.8345 | LR: 2.86e-06 | Time: 41.5s
+Epoch [17/20] Train Loss: 0.0395 Train Acc: 0.9906 | Val Loss: 1.8915 Val Acc: 0.8291 | LR: 1.63e-06 | Time: 43.1s
+Epoch [18/20] Train Loss: 0.0573 Train Acc: 0.9887 | Val Loss: 1.9063 Val Acc: 0.8345 | LR: 7.34e-07 | Time: 43.9s
+Epoch [19/20] Train Loss: 0.0521 Train Acc: 0.9879 | Val Loss: 1.9292 Val Acc: 0.8400 | LR: 1.85e-07 | Time: 44.2s
+
+Early stopping triggered after 19 epochs.
+
+======================================================================
+Training experiment complete
+======================================================================
+Best validation accuracy: 0.8509
+Checkpoint saved at:
+C:\ml-runs\Roman-FYP\runs_v2\baseline\best_model_baseline.pth
+
+Original baseline checkpoint was NOT overwritten:
+C:\ml-runs\Roman-FYP\models\best_model.pth
+
+Total training time: 23.1 minutes
+======================================================================

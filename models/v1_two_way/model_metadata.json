@@ -1,0 +1,134 @@
+{
+  "project_title": "Diabetic Retinopathy Clinical Triage & Severity Grading using Multi-Task Swin Transformer V2 and Feature Pyramid Network (FPN)",
+  "institution": "Abasyn University Islamabad Campus",
+  "department": "Department of Computing",
+  "degree": "Bachelor of Science in Computer Science (BSCS) / Software Engineering (BSSE)",
+  "term": "Fall 2026",
+  "team": {
+    "student_1": {
+      "name": "Roman Uddin",
+      "registration_no": "AUIC-7994",
+      "email": "romee.emp@gmail.com",
+      "role": "Model Architecture, Multi-Scale FPN Integration, Composite Ordinal Loss & GPU Training Optimization"
+    },
+    "student_2": {
+      "name": "Urooj Mueed",
+      "registration_no": "AUIC-7927",
+      "email": "uroojmueed3@gmail.com",
+      "role": "Ben Graham Preprocessing, Dual-Head Grad-CAM, Lesion Quantification & Clinical Workstation"
+    },
+    "supervisor": {
+      "name": "Dr. Sadaf Tanvir",
+      "designation": "Assistant Professor / Project Supervisor"
+    }
+  },
+  "training_execution": {
+    "hardware": "NVIDIA GeForce RTX 4060 Laptop GPU (8 GB), PyTorch 2.7.1 + CUDA 12.8",
+    "dataset": "APTOS 2019 Blindness Detection, ICDR labels, border-cropped and cached at 512 px (data/raw/aptos)",
+    "dataset_samples": 3662,
+    "train_samples": 3112,
+    "val_samples": 550,
+    "split_files": "data/processed/splits/train.csv, val.csv",
+    "epochs_trained": 10,
+    "best_epoch": 3,
+    "batch_size": 16,
+    "precision": "Mixed precision (AMP FP16)",
+    "optimizer": "AdamW (backbone 1e-5, FPN and heads 1e-4, weight decay 0.01)",
+    "scheduler": "CosineAnnealingLR over the training epochs",
+    "loss": "Focal loss on both heads + ordinal penalty (beta 0.5), triage weight 0.4",
+    "warm_start": "All 225 backbone tensors from models/best_model_20epoch_resumed.pth",
+    "seed": 7,
+    "trained_on": "2026-12-03"
+  },
+  "trained_models": {
+    "baseline_model": {
+      "name": "Swin Transformer V2 (Single-Head)",
+      "weights_file": "models/best_model_20epoch_resumed.pth",
+      "size_mb": 315.77,
+      "severity_accuracy": 0.8418,
+      "quadratic_weighted_kappa": 0.9112,
+      "severe_recall": 0.2759,
+      "triage_sensitivity": 0.9462,
+      "triage_specificity": 0.9266,
+      "triage_note": "Derived from the five-stage predictions (grade >= 2 = referable) on the 550-image validation split.",
+      "macro_f1": 0.6777,
+      "cached_512px_recheck": {
+        "severity_accuracy": 0.8473,
+        "quadratic_weighted_kappa": 0.9122,
+        "macro_f1": 0.6837,
+        "triage_sensitivity": 0.9596,
+        "triage_specificity": 0.9266,
+        "note": "Same checkpoint re-evaluated on the 512 px cached images used to train the multi-task model."
+      }
+    },
+    "proposed_multitask_fpn_model": {
+      "name": "Swin V2 + Feature Pyramid Network (FPN) + Dual-Head Multi-Task",
+      "weights_file": "models/best_model_multitask_fpn.pth",
+      "size_mb": 118.45,
+      "total_parameters": 31019835,
+      "validation_status": "Validated on the 550-image ICDR validation split (retrained 2026-12-03 after the label-order and warm-start fixes).",
+      "severity_accuracy": 0.8491,
+      "quadratic_weighted_kappa": 0.9265,
+      "macro_f1": 0.6938,
+      "severe_recall": 0.2759,
+      "triage_accuracy": 0.94,
+      "triage_sensitivity": 0.9641,
+      "triage_specificity": 0.9235,
+      "triage_note": "Native triage head (referable = ICDR grade 2 or higher).",
+      "seed_mean_sd_3_runs": {
+        "severity_accuracy": [
+          0.8467,
+          0.0058
+        ],
+        "severity_qwk": [
+          0.9226,
+          0.0041
+        ],
+        "severity_macro_f1": [
+          0.6855,
+          0.0099
+        ],
+        "triage_sensitivity": [
+          0.9656,
+          0.0026
+        ],
+        "triage_specificity": [
+          0.9195,
+          0.0035
+        ]
+      },
+      "previous_checkpoint": "The first checkpoint (alphabetical labels, failed warm start) is invalid and is not distributed."
+    }
+  },
+  "ablation_highlights": {
+    "warm_start": "Without the warm start from the baseline backbone: QWK 0.8954, accuracy 81.82%, referral sensitivity 93.72%, against QWK 0.9226 ± 0.0041 across three seeds.",
+    "ordinal_penalty": "Without the ordinal penalty (β = 0): QWK 0.9181, accuracy 85.27%, referral sensitivity 95.96%. Slightly higher accuracy, lower QWK.",
+    "ben_Graham_preprocessing": "Training and testing on Ben Graham–enhanced images: QWK 0.9092, accuracy 82.73%, referral sensitivity 93.72%. Raw images remain the default."
+  },
+  "ablation_metrics": {
+    "no_warm_start": {
+      "label": "Without warm start",
+      "severity_accuracy": 0.8182,
+      "severity_qwk": 0.8954,
+      "severity_macro_f1": 0.6631,
+      "triage_sensitivity": 0.9372,
+      "triage_specificity": 0.9358
+    },
+    "no_ordinal": {
+      "label": "Without ordinal penalty",
+      "severity_accuracy": 0.8527,
+      "severity_qwk": 0.9181,
+      "severity_macro_f1": 0.699,
+      "triage_sensitivity": 0.9596,
+      "triage_specificity": 0.9144
+    },
+    "ben_graham": {
+      "label": "Ben Graham preprocessing",
+      "severity_accuracy": 0.8273,
+      "severity_qwk": 0.9092,
+      "severity_macro_f1": 0.6592,
+      "triage_sensitivity": 0.9372,
+      "triage_specificity": 0.9205
+    }
+  }
+}

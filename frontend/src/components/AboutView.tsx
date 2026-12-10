@@ -80,8 +80,8 @@ export function AboutView({ systemStatus }: AboutViewProps) {
 
         <Card icon={Database} title="Data">
           <p>
-            APTOS 2019 Blindness Detection: 3,662 labelled colour fundus photographs from Aravind Eye Hospital, India,
-            split into 3,112 training and 550 validation images (stratified by grade).
+            APTOS 2019 Blindness Detection: 3,662 labeled color fundus photographs from Aravind Eye Hospital, India,
+            split by grade into 2,562 training, 550 validation (to choose the best epoch) and 550 test images (used only for the final results).
           </p>
         </Card>
       </div>
@@ -91,7 +91,7 @@ export function AboutView({ systemStatus }: AboutViewProps) {
           <span className="w-7 h-7 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-ink)] inline-flex items-center justify-center">
             <GraduationCap size={15} />
           </span>
-          Validation results (550 held-out images)
+          Test results (550 images never used in training)
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
@@ -136,7 +136,7 @@ export function AboutView({ systemStatus }: AboutViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card icon={AlertTriangle} title="Intended use and limitations">
           <ul className="list-disc pl-5 space-y-1">
-            <li>Decision support for screening programmes, not a diagnostic device. A specialist confirms every result.</li>
+            <li>Decision support for screening programs, not a diagnostic device. A specialist confirms every result.</li>
             <li>Validated on one public dataset from one hospital network; performance on other cameras and populations is unknown.</li>
             <li>The severe (Stage 3) class is rare in the data, so recall for that grade is the weakest.</li>
             <li>Ungradable or non-retinal images are rejected by a quality check, but the check is heuristic.</li>

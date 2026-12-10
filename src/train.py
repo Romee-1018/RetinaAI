@@ -42,7 +42,7 @@ CHECKPOINT_DIR = PROJECT_ROOT / "models"
 # Keep the original 5-epoch baseline untouched.
 CHECKPOINT_PATH = CHECKPOINT_DIR / "best_model_20epoch.pth"
 
-DEVICE = torch.device("cpu")
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 # ---------------------------------------------------------------------------
@@ -156,6 +156,14 @@ def save_checkpoint(
 # Main training loop
 # ---------------------------------------------------------------------------
 def main():
+    import argparse
+    global CHECKPOINT_PATH
+    parser = argparse.ArgumentParser(description="Train the single-head Swin Transformer V2 baseline")
+    parser.add_argument("--save_path", type=str, default=None, help="Checkpoint path (default models/best_model_20epoch.pth)")
+    args = parser.parse_args()
+    if args.save_path:
+        CHECKPOINT_PATH = Path(args.save_path)
+        CHECKPOINT_PATH.parent.mkdir(parents=True, exist_ok=True)
     seed_everything(SEED)
 
     print("=" * 70)

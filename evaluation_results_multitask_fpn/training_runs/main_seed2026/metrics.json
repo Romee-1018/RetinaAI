@@ -1,96 +1,98 @@
 {
-  "weights": "C:\\ml-runs\\Roman-FYP\\runs\\results\\main_seed2026\\best_model_multitask_fpn.pth",
+  "split": "val",
+  "n_images": 550,
+  "weights": "C:\\ml-runs\\Roman-FYP\\runs_v2\\results\\main_seed2026\\best_model_multitask_fpn.pth",
   "preprocess": "raw",
   "n": 550,
-  "severity_accuracy": 0.850909090909091,
-  "severity_qwk": 0.922977786347077,
-  "severity_macro_f1": 0.6881900168129886,
+  "severity_accuracy": 0.8454545454545455,
+  "severity_qwk": 0.9117660795912607,
+  "severity_macro_f1": 0.694695807900987,
   "per_class": {
     "No DR": {
-      "precision": 0.9851851851851852,
-      "recall": 0.981549815498155,
-      "f1": 0.9833641404805915,
+      "precision": 0.9888059701492538,
+      "recall": 0.977859778597786,
+      "f1": 0.9833024118738405,
       "support": 271
     },
     "Mild": {
-      "precision": 0.6923076923076923,
-      "recall": 0.48214285714285715,
-      "f1": 0.5684210526315789,
+      "precision": 0.7058823529411765,
+      "recall": 0.6428571428571429,
+      "f1": 0.6728971962616822,
       "support": 56
     },
     "Moderate": {
-      "precision": 0.7340425531914894,
-      "recall": 0.92,
-      "f1": 0.8165680473372781,
+      "precision": 0.7341040462427746,
+      "recall": 0.8466666666666667,
+      "f1": 0.7863777089783281,
       "support": 150
     },
     "Severe": {
-      "precision": 0.6666666666666666,
+      "precision": 0.4444444444444444,
       "recall": 0.27586206896551724,
-      "f1": 0.3902439024390244,
+      "f1": 0.3404255319148936,
       "support": 29
     },
     "Proliferative DR": {
-      "precision": 0.7073170731707317,
+      "precision": 0.725,
       "recall": 0.6590909090909091,
-      "f1": 0.6823529411764706,
+      "f1": 0.6904761904761905,
       "support": 44
     }
   },
-  "triage_accuracy": 0.9363636363636364,
-  "triage_sensitivity": 0.9641255605381166,
-  "triage_specificity": 0.9174311926605505,
+  "triage_accuracy": 0.9472727272727273,
+  "triage_sensitivity": 0.9551569506726457,
+  "triage_specificity": 0.9418960244648318,
   "triage_counts": {
-    "tp": 215,
-    "fn": 8,
-    "tn": 300,
-    "fp": 27
+    "tp": 213,
+    "fn": 10,
+    "tn": 308,
+    "fp": 19
   },
   "severity_confusion_matrix": [
     [
-      266,
+      265,
       4,
-      1,
-      0,
-      0
-    ],
-    [
-      4,
-      27,
-      25,
-      0,
-      0
-    ],
-    [
-      0,
-      7,
-      138,
       2,
-      3
+      0,
+      0
+    ],
+    [
+      3,
+      36,
+      17,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      127,
+      9,
+      5
     ],
     [
       0,
       0,
-      12,
+      15,
       8,
-      9
+      6
     ],
     [
       0,
-      1,
-      12,
       2,
+      12,
+      1,
       29
     ]
   ],
   "triage_confusion_matrix": [
     [
-      300,
-      27
+      308,
+      19
     ],
     [
-      8,
-      215
+      10,
+      213
     ]
   ]
 }

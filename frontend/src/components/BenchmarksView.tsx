@@ -60,8 +60,8 @@ export function BenchmarksView({
   };
 
   const valSamples =
-    typeof benchmarks?.training_execution?.val_samples === "number"
-      ? benchmarks.training_execution.val_samples
+    typeof benchmarks?.training_execution?.test_samples === "number"
+      ? benchmarks.training_execution.test_samples
       : 550;
 
   return (
@@ -230,7 +230,7 @@ export function BenchmarksView({
         )}
       </section>
 
-      {/* Verified Validation Benchmarks */}
+      {/* Test-split benchmarks */}
       {benchmarks && (
         <div className="space-y-4">
           {Object.keys(benchmarks.ablation_highlights).length > 0 && (
@@ -249,10 +249,10 @@ export function BenchmarksView({
           <div className="clinical-panel rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-sm font-medium text-[var(--text-primary)]">
-                Comparative architecture validation
+                Comparison on the independent test split
               </h2>
               <span className="text-xs font-mono-num text-[var(--text-muted)]">
-                APTOS 2019 validation split · n = {valSamples}
+                APTOS 2019 test split (never used in training) · n = {valSamples}
               </span>
             </div>
 

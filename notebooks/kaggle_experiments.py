@@ -99,7 +99,8 @@ def main():
     write_run_info(images)
     longest = 0.0
     env = dict(os.environ, DR_IMAGE_DIR=str(images), PYTHONUNBUFFERED="1")
-    baseline = BUNDLE / "models" / "best_model_20epoch_resumed.pth"
+    # EXP_BASELINE: warm-start checkpoint (the baseline retrained on the three-way split)
+    baseline = Path(os.environ.get("EXP_BASELINE", BUNDLE / "models" / "best_model_20epoch_resumed.pth"))
     summary = []
     for name in names:
         out = RESULTS / name
@@ -136,6 +137,10 @@ def main():
         pre = RUNS[name][RUNS[name].index("--preprocess") + 1] if "--preprocess" in RUNS[name] else "raw"
         subprocess.run([sys.executable, "src/evaluate_multitask.py", "--weights", str(ckpt), "--outdir", str(out),
                         "--preprocess", pre], cwd=CODE, env=env, check=False)
+        # final results on the independent test split (never used for training or epoch selection)
+        if (Path(CODE) / "data" / "processed" / "splits" / "test.csv").exists():
+            subprocess.run([sys.executable, "src/evaluate_multitask.py", "--weights", str(ckpt), "--outdir",
+                            str(out / "test"), "--preprocess", pre, "--split", "test"], cwd=CODE, env=env, check=False)
         longest = max(longest, (time.time() - t0) / 60)
         m = json.loads((out / "metrics.json").read_text()) if (out / "metrics.json").exists() else {}
         summary.append({"run": name, "minutes": round((time.time() - t0) / 60, 1),
@@ -144,6 +149,8 @@ def main():
         (RESULTS / "summary.json").write_text(json.dumps(summary, indent=2))
         print(json.dumps(summary[-1]), flush=True)
 
+    if os.environ.get("EXP_KEEP_ALL"):
+        return
     # Keep only the best main-config checkpoint to keep the output small.
     mains = [s for s in summary if s["run"].startswith("main_") and s.get("severity_qwk") is not None]
     if mains:

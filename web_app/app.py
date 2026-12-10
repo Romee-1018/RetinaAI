@@ -188,8 +188,8 @@ def create_app(warmup_on_boot: bool = True) -> FastAPI:
     @app.get("/api/benchmarks/figure/{figure_id}")
     def benchmark_figure(figure_id: str):
         figure_map = {
-            "dual_confusion_matrices": PROJECT_ROOT / "evaluation_results_multitask_fpn" / "dual_confusion_matrices.png",
-            "baseline_confusion_matrix": PROJECT_ROOT / "evaluation_results_20epoch_resumed" / "confusion_matrix.png",
+            "dual_confusion_matrices": PROJECT_ROOT / "evaluation_results_multitask_fpn" / "test" / "dual_confusion_matrices.png",
+            "baseline_confusion_matrix": PROJECT_ROOT / "evaluation_results_baseline" / "test" / "confusion_matrix.png",
         }
         path = figure_map.get(figure_id)
         if path is None or not path.exists():

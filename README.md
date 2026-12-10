@@ -3,8 +3,8 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![PyTorch 2.6 CUDA](https://img.shields.io/badge/PyTorch-2.6%20CUDA%20Accelerated-ee4c2c.svg)](https://pytorch.org/)
 [![Architecture](https://img.shields.io/badge/Architecture-Swin%20V2%20%2B%20FPN%20%2B%20MultiTask-purple.svg)]()
-[![QWK 0.9265](https://img.shields.io/badge/QWK-0.9265-success.svg)]()
-[![Triage Sensitivity 96.4%](https://img.shields.io/badge/Triage%20Sensitivity-96.4%25-brightgreen.svg)]()
+[![Test QWK 0.9072](https://img.shields.io/badge/Test%20QWK-0.9072-success.svg)]()
+[![Triage Sensitivity 91.9%](https://img.shields.io/badge/Triage%20Sensitivity-91.9%25-brightgreen.svg)]()
 [![Clinical Workstation](https://img.shields.io/badge/FastAPI%20%2B%20React-Clinical%20Workstation-0ea5e9.svg)]()
 
 > **Final Year Project (BSCS / BSSE)**  
@@ -81,60 +81,61 @@ flowchart TD
 
 ## 📊 Experimental Results & Benchmarks
 
-Evaluated on the benchmark **APTOS 2019 Blindness Detection** dataset (3,662 fundus images) across a stratified 85/15 split (3,112 train / 550 validation images).
+Evaluated on the **APTOS 2019 Blindness Detection** dataset (3,662 fundus images), split by grade into **2,562 train / 550 validation / 550 test** images (seed 42). The validation images only choose the best epoch of each run; every figure below comes from the **test** images, which were never used for training or model selection. The earlier two-way split is kept in `data/processed/splits/v1_two_way/`.
 
-### 1. Validated Models
+### 1. Test Results
 
-| Model Architecture | Multi-Scale FPN | Multi-Task Triage | Accuracy | Quadratic Weighted Kappa (QWK) | Macro F1 | Parameters |
+| Model Architecture | Multi-Scale FPN | Multi-Task Triage | Accuracy | Quadratic Weighted Kappa (QWK) | Macro F1 | Referral sens. / spec. | Parameters |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Swin Transformer V2 (Baseline Single-Head)** | ❌ | ❌ | 81.82% | 0.8865 | 0.6641 | 88.79% / 94.50% (derived) | 27.57M |
+| **Swin V2 + FPN Multi-Task (Proposed, seed 7)** | ✅ | ✅ | **84.18%** | **0.9072** | **0.7045** | **91.93% / 94.50%** (own head) | 31.02M |
+
+Referable = grade 2 or higher. Both models were retrained in December 2026 on the 2,562 training images (RTX 4060 laptop GPU, AMP, batch 16). The baseline stopped early after 19 epochs (best epoch 13, validation accuracy 85.09%); its file keeps the name `best_model_20epoch_resumed.pth` for compatibility.
+
+**Multi-task runs and ablations** (10 epochs each, warm-started from the retrained baseline, checkpoint chosen by validation QWK):
+
+| Run | Accuracy | QWK | Macro F1 | Referral sens. | Referral spec. | Severe recall |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Swin Transformer V2 (Baseline Single-Head)** | ❌ | ❌ | 84.18% | 0.9112 | 0.6777 | 27.57M |
-| **Swin V2 + FPN Multi-Task (Proposed)** | ✅ | ✅ | **84.91%** | **0.9265** | **0.6938** | 31.02M |
+| Main configuration, mean ± sd of 3 seeds (42, 7, 2026) | 83.03 ± 1.10% | 0.8993 ± 0.0091 | 0.6875 ± 0.0148 | 89.84 ± 2.88% | 94.90 ± 0.47% | 0.483 ± 0.035 |
+| Without warm start (ImageNet weights only) | 82.91% | 0.8959 | 0.6909 | 92.38% | 95.41% | 0.586 |
+| Without ordinal penalty (β = 0) | 82.73% | 0.9042 | 0.6876 | 90.13% | 95.11% | 0.517 |
+| Ben Graham preprocessing | 82.00% | 0.8936 | 0.6700 | 90.58% | 95.72% | 0.586 |
 
-The proposed model's native triage head reaches **96.41% referral sensitivity and 92.35% specificity** (referable = grade 2 or higher). The baseline's figures above come from the original evaluation; re-evaluated on the same 512 px cached images the multi-task model was trained on, it scores 84.73% accuracy, QWK 0.9122, macro F1 0.6837, and 95.96% / 92.66% derived referral sensitivity / specificity.
+The shipped checkpoint is the seed-7 run (best epoch 8 of 10), chosen because it had the highest validation QWK (0.9157). On the test split the gain over the baseline is real but modest (mean QWK +0.013); the ablation differences lie within the spread between seeds. Severe NPDR (29 test images) remains the weakest grade for both models. Per-run metrics, histories and predictions (validation and test) are in `evaluation_results_multitask_fpn/training_runs/`; the first, invalid checkpoint and its results are in the `v1_two_way/` folders.
 
-**Retraining and ablations (December 2026).** The first multi-task checkpoint was invalid: it was trained on a copy of APTOS 2019 whose class folders were numbered alphabetically, and its warm start loaded only 4 of 225 backbone tensors (`stages.N` vs `stages_N`). After fixing both, the model was retrained on the ICDR splits (RTX 4060 laptop GPU, AMP, batch 16; checkpoint chosen by validation QWK):
+**Why the first checkpoint was replaced.** It was trained on a copy of APTOS 2019 whose class folders were numbered alphabetically, and its warm start loaded only 4 of 225 backbone tensors (`stages.N` vs `stages_N`). Both faults are fixed and covered by tests.
 
-| Run | Accuracy | QWK | Macro F1 | Referral sens. | Referral spec. |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Main configuration, mean ± sd of 3 seeds (42, 7, 2026) | 84.67 ± 0.58% | 0.9226 ± 0.0041 | 0.6855 ± 0.0099 | 96.56 ± 0.26% | 91.95 ± 0.35% |
-| Without warm start (ImageNet weights only) | 81.82% | 0.8954 | 0.6631 | 93.72% | 93.58% |
-| Without ordinal penalty (β = 0) | 85.27% | 0.9181 | 0.6990 | 95.96% | 91.44% |
-| Ben Graham preprocessing | 82.73% | 0.9092 | 0.6592 | 93.72% | 92.05% |
+Quadratic Weighted Kappa (QWK) penalizes a prediction by the square of its distance from the true grade, so confusing No DR with Proliferative DR costs far more than confusing two neighboring grades.
 
-The shipped checkpoint is the seed-7 run (best epoch 3 of 10). Seed 42 used a 30-epoch schedule (best epoch 1); the other runs used 10 epochs. Per-run metrics, histories and predictions are in `evaluation_results_multitask_fpn/training_runs/`. The warm start contributes most; the ordinal penalty trades a little accuracy for higher QWK. ResNet-50 and EfficientNet-B0 figures were removed because their checkpoints are not part of the project.
-
-Quadratic Weighted Kappa (QWK) penalises a prediction by the square of its distance from the true grade, so confusing No DR with Proliferative DR costs far more than confusing two neighbouring grades.
-
-### 2. Validation Classification Report (5 DR Stages)
+### 2. Test Classification Report (5 DR Stages, 550 images)
 
 **Proposed multi-task model (seed 7):**
 ```text
                   precision    recall  f1-score   support
 
-           No DR     0.9962    0.9668    0.9813       271
-            Mild     0.6531    0.5714    0.6095        56
-        Moderate     0.7528    0.8933    0.8171       150
-          Severe     0.5714    0.2759    0.3721        29
-Proliferative DR     0.6739    0.7045    0.6889        44
+           No DR     0.9818    0.9926    0.9872       271
+            Mild     0.6607    0.6607    0.6607        56
+        Moderate     0.7423    0.8067    0.7732       150
+          Severe     0.5357    0.5172    0.5263        29
+Proliferative DR     0.7241    0.4773    0.5753        44
 
-        accuracy                         0.8491       550
-       macro avg     0.7295    0.6824    0.6938       550
-    weighted avg     0.8467    0.8491    0.8431       550
+        accuracy                         0.8418       550
+        macro F1                         0.7045       550
 ```
 
 **Baseline single-head model:**
 ```text
                   precision    recall  f1-score   support
 
-           No DR     0.9850    0.9668    0.9758       271
-            Mild     0.5918    0.5179    0.5524        56
-        Moderate     0.7514    0.9067    0.8218       150
-          Severe     0.5714    0.2759    0.3721        29
-Proliferative DR     0.7000    0.6364    0.6667        44
+           No DR     0.9711    0.9926    0.9818       271
+            Mild     0.5789    0.5893    0.5841        56
+        Moderate     0.6964    0.7800    0.7358       150
+          Severe     0.5200    0.4483    0.4815        29
+Proliferative DR     0.7826    0.4091    0.5373        44
 
-        accuracy                         0.8418       550
-       macro avg     0.7199    0.6607    0.6777       550
-    weighted avg     0.8366    0.8418    0.8341       550
+        accuracy                         0.8182       550
+       macro avg     0.7098    0.6439    0.6641       550
+    weighted avg     0.8174    0.8182    0.8123       550
 ```
 
 ---
@@ -165,9 +166,11 @@ RetinaAI/
 │
 ├── data/
 │   ├── raw/aptos/                           # Cached APTOS 2019 images (512 px, not in the repo)
-│   ├── processed/splits/                    # Stratified Train & Val Split CSVs
-│   │   ├── train.csv                        # 3,112 Training Images
-│   │   └── val.csv                          # 550 Validation Images
+│   ├── processed/splits/                    # Stratified Train / Val / Test Split CSVs
+│   │   ├── train.csv                        # 2,562 Training Images
+│   │   ├── val.csv                          # 550 Validation Images (epoch selection)
+│   │   ├── test.csv                         # 550 Test Images (final results only)
+│   │   └── v1_two_way/                      # Earlier 3,112 / 550 split, kept for the record
 │   └── sample_test_images/                  # Curated Clinical Test Cases for Live Demos
 │
 ├── models/                                 # .pth files: download from the GitHub release
@@ -211,7 +214,7 @@ RetinaAI/
 │   └── DR_Grading_SwinTransformer_Pipeline.ipynb # Self-Contained Google Colab Notebook
 │
 ├── kaggle_kernel/                           # Kaggle notebook (run.py + kernel-metadata.json)
-├── tests/                                   # pytest suite: 36 unit, integration, API and training tests
+├── tests/                                   # pytest suite: 41 unit, integration, API and training tests
 ├── evaluation_results_multitask_fpn/        # Metrics, predictions and the six retraining runs
 │
 └── docs/
@@ -249,10 +252,12 @@ Grade any retinal fundus image from the terminal and export an explainability pl
 python src/inference.py --image data/sample_test_images/case_03_grade2_moderate.png
 ```
 
-### 3. Run Multi-Task Dual-Head Evaluation
+### 3. Evaluate Both Models
 ```powershell
-python src/evaluate_multitask.py
+python src/evaluate_multitask.py --split test
+python src/evaluate.py --split test --outdir evaluation_results_baseline/test
 ```
+Use `--split val` for the validation images. `notebooks/create_test_split.py` recreates the test split from the earlier two-way split.
 
 ### 4. Run the Automated Tests
 ```powershell
